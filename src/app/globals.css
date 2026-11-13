@@ -1,26 +1,42 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-bg: #f6f7f9;
+  --color-panel: #ffffff;
+  --color-line: #e5e7eb;
+  --color-ink: #111827;
+  --color-muted: #6b7280;
+  --color-brand: #0f766e;
+  --color-brand-soft: #ccfbf1;
+  --color-side: #0b1220;
+  --color-side-ink: #cbd5e1;
+  --color-ok: #16a34a;
+  --color-warn: #d97706;
+  --color-bad: #dc2626;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+html, body { background: var(--color-bg); color: var(--color-ink); font-size: 14px; }
+* { scrollbar-width: thin; }
+.btn { @apply inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium border border-line bg-panel hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors; }
+.btn-primary { @apply bg-brand text-white border-brand hover:bg-teal-800; }
+.btn-danger { @apply text-bad border-red-200 hover:bg-red-50; }
+.btn-sm { @apply px-2 py-1 text-xs; }
+.input { @apply w-full rounded-md border border-line bg-panel px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand; }
+.label { @apply block text-xs font-medium text-muted mb-1; }
+.card { @apply rounded-lg border border-line bg-panel p-4; }
+.badge { @apply inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-medium bg-gray-100 text-gray-700; }
+.badge-ok { @apply bg-green-100 text-green-800; }
+.badge-warn { @apply bg-amber-100 text-amber-800; }
+.badge-bad { @apply bg-red-100 text-red-800; }
+.badge-brand { @apply bg-brand-soft text-teal-900; }
+.table { @apply w-full text-sm; }
+.table th { @apply text-left text-xs font-semibold text-muted uppercase tracking-wide px-2 py-2 border-b border-line whitespace-nowrap bg-gray-50; }
+.table td { @apply px-2 py-1.5 border-b border-line align-top; }
+.table tr:hover td { @apply bg-gray-50/60; }
+.num { @apply text-right tabular-nums; }
+.mono { @apply font-mono text-xs; }
+.prose-sm h1,.prose-sm h2,.prose-sm h3 { @apply font-semibold mt-3 mb-1; }
+.prose-sm ul { @apply list-disc pl-5; }
+.prose-sm p { @apply my-1; }

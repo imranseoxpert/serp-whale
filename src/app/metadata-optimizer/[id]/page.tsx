@@ -1,0 +1,23 @@
+"use client";
+import { use, useState } from "react";
+import { useReport, ReportHeader } from "@/components/Reports";
+import { Page, Card, Spinner, Button, Badge } from "@/components/ui";
+import { DataTable } from "@/components/DataTable";
+import { api } from "@/components/api";
+type Row = { url: string; status: number; error: string | null; keyword: string; current: { title: string; description: string; h1: string }; proposed?: { title: string; description: string; h1: string; rationale?: string }; applied?: string | null };
+const Len = ({ s, min, max }: { s: string; min: number; max: number }) => <span className={`text-[10px] ml-1 ${s.length < min || s.length > max ? "text-bad" : "text-ok"}`}>{s.length}</span>;
+export default function Detail({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params); const { data, reload } = useReport<Row>(id, "row"); const [busy, setBusy] = useState<string | null>(null); const [edits, setEdits] = useState<Record<string, { title: string; description: string; h1: string }>>({});
+  if (!data) return <Spinner />;
+  const val = (r: Row) => edits[r.url] ?? r.proposed ?? { title: "", description: "", h1: "" };
+  const act = async (r: Row, action: string) => { setBusy(r.url + action); try { await api(`/api/metadata-optimizer/${id}`, { body: { action, url: r.url, ...val(r) } }); reload(); } catch (e) { alert((e as Error).message); } finally { setBusy(null); } };
+  return <Page title={data.name} actions={<Button onClick={() => { const rows = data.items.map((r) => ({ url: r.url, keyword: r.keyword, current_title: r.current.title, new_title: val(r).title, current_description: r.current.description, new_description: val(r).description, current_h1: r.current.h1, new_h1: val(r).h1 })); const csv = [Object.keys(rows[0] ?? {}).join(","), ...rows.map((r) => Object.values(r).map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))].join("\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv])); a.download = `${data.name}.csv`; a.click(); }}>Export CSV</Button>}>
+    <ReportHeader r={data} />
+    <Card><DataTable rows={data.items} rowKey={(r) => r.url} pageSize={25} columns={[
+      { key: "url", label: "Page", width: "22%", render: (r) => <div><a className="text-brand text-xs break-all" href={r.url} target="_blank" rel="noreferrer">{r.url}</a>{r.keyword && <div className="text-[11px] text-muted">kw: {r.keyword}</div>}{r.error && <div className="text-bad text-xs">{r.error}</div>}{r.applied && <Badge tone="ok">applied {r.applied.slice(0, 10)}</Badge>}</div> },
+      { key: "current", label: "Current", render: (r) => <div className="text-xs space-y-1"><div><span className="text-muted">T</span> {r.current.title}<Len s={r.current.title} min={30} max={60} /></div><div><span className="text-muted">D</span> {r.current.description || <i className="text-bad">missing</i>}<Len s={r.current.description} min={70} max={160} /></div><div><span className="text-muted">H1</span> {r.current.h1}</div></div>, csv: (r) => r.current.title },
+      { key: "proposed", label: "Proposed (editable)", render: (r) => r.proposed ? <div className="text-xs space-y-1"><div className="flex items-center"><span className="text-muted w-5">T</span><input className="input !py-0.5 !text-xs" value={val(r).title} onChange={(e) => setEdits({ ...edits, [r.url]: { ...val(r), title: e.target.value } })} /><Len s={val(r).title} min={30} max={60} /></div><div className="flex items-center"><span className="text-muted w-5">D</span><textarea className="input !py-0.5 !text-xs h-12" value={val(r).description} onChange={(e) => setEdits({ ...edits, [r.url]: { ...val(r), description: e.target.value } })} /><Len s={val(r).description} min={70} max={160} /></div><div className="flex items-center"><span className="text-muted w-5">H1</span><input className="input !py-0.5 !text-xs" value={val(r).h1} onChange={(e) => setEdits({ ...edits, [r.url]: { ...val(r), h1: e.target.value } })} /></div>{r.proposed.rationale && <div className="text-muted italic">{r.proposed.rationale}</div>}</div> : <span className="text-muted">–</span>, csv: (r) => val(r).title },
+      { key: "actions", label: "", render: (r) => r.proposed ? <div className="flex flex-col gap-1"><Button size="sm" loading={busy === r.url + "edit"} onClick={() => act(r, "edit")}>Save edits</Button><Button size="sm" variant="primary" loading={busy === r.url + "apply"} onClick={() => act(r, "apply")}>Apply to WordPress</Button>{r.applied && <Button size="sm" variant="danger" loading={busy === r.url + "revert"} onClick={() => act(r, "revert")}>Revert</Button>}</div> : null },
+    ]} /></Card>
+  </Page>;
+}

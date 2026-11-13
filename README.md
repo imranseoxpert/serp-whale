@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SEO Forge
 
-## Getting Started
+A local-first SEO toolkit modeled on SEO Utils (seoutils.app). It runs as a Next.js app on your machine, stores everything in a local SQLite file, and uses **your own DataForSEO account** for SERP, keyword, backlink, traffic, Maps, reviews and AI-search data. Every DataForSEO call is logged with its cost, cached when possible, and queued tasks are tracked so paid results are never lost.
 
-First, run the development server:
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Open **Settings → Data source** and enter your DataForSEO API login and password (app.dataforseo.com → API Access). Use **Test connection**.
+2. Optional keys in Settings: OpenAI / Anthropic / Gemini / OpenRouter / Ollama (outlines, metadata, embeddings, AI explanations), Google NLP / TextRazor / Dandelion (entities, sentiment), Google Places, a Google service-account JSON (Search Console, Indexing API, GA4), SMTP, WordPress, IndexNow, S3/R2 backups.
+3. Production: `npm run build && npm start`. Data lives in `data/seo-forge.sqlite` (override with `SEO_FORGE_DATA_DIR`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Free tools work without DataForSEO: Bulk Autocomplete, Sitemap Extractor, Bulk Check Mentions, Log File Analysis, SERP UULE, NLP (built-in extractor), all Search Console / GA4 tools, IndexNow, Auto Indexing.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Feature map
 
-## Learn More
+| Area | Tools |
+|---|---|
+| AI search | AI Visibility (AI Overviews + ChatGPT share of voice, rival wins, citations, client report), LLM Rank Tracker (AI Overview, AI Mode, ChatGPT ± web search, Gemini, Perplexity, Claude; visibility, position, sentiment, competitors, citations), Fan-out Queries, Log File Analysis (Googlebot, Bingbot, 15+ AI crawlers, robots.txt compliance, stale & out-of-sitemap pages) |
+| Keywords | Keyword Explorer (Google/Bing, suggestions, related, ideas, questions, long-tail), Bulk Keyword Metrics (6 sources), Search Intent, Saved Keywords (lists, tags, CSV mapping), Bulk Autocomplete (Google, Bing, YouTube, Amazon, a–z, questions, `*` wildcards, AI seeds), Bulk PAA (1–4 layers), SERP Clustering (Default / Strict / Balanced Strict, threshold 3–7, word-order twins, live or queued, re-cluster free, distribute new keywords), Semantic Clustering (embeddings, OpenAI or local Ollama) |
+| SERP | SERP Extractor (+ PR/DR/backlinks/RD/traffic analysis and range filters), SERP Similarity, SERP UULE, Ads Vision |
+| Competitors | Traffic Analytics, Backlinks Analytics (25 filters, new/lost, anchors, pages, competitors), Backlink Gap, Content Gap, Bulk Analysis (up to 1,000 targets) |
+| Rank tracking | Organic Rank Tracker (Google/Bing, desktop/mobile, live or queue, SERP features, Local Pack, PAA citations, pixels from top, competitors, weights, partial scans, schedules, pages, distribution, competitor discovery, fluctuation, insights, annotations, CSV and printable report), GMB Rank Tracker (square/circle/polygon grids, ARP/ATRP/SoLV, competitors, bird's-eye, progress & compare maps), GMB Report Groups, GSC Rank Tracker (free) |
+| Search Console | Performance with unlimited local history, regex + AI filters, comparisons, annotations, Google update markers, GA4 overlay; Cannibalization; Indexing dashboard (URL Inspection + sitemaps); Topic Clusters; SEO Tests (time, URL switch, split); Internal Links (suggestions, orphans, apply/revert in WordPress) |
+| Content | Content Struct (top-20 headings/meta/content, outline builder, AI outlines, DOCX export, manual HTML), NLP Text Analysis, Bulk Metadata Optimizer (AI rewrite, apply/revert in WordPress), Bulk Check Mentions, Embedding Database, Sitemap Extractor |
+| Local SEO | N.A.P Finder (placeholder search lists, exclusions, multi-phone), Google Reviews Fetcher (snapshots, new/missing/reinstated, alerts) |
+| Indexing | Auto Indexing (Google Indexing API), IndexNow (Bing, Yandex, Naver, Seznam, Yep) |
+| Operations | Workspaces (⌘1–⌘9, move records), Automations (email, webhook, report export with retries and history), white-label client report links (password, logo, embed), DataForSEO Task Monitor, Team (roles, tokens, activity, spend), app-password login, Backups & Restore (local or S3/R2, encrypted), MCP server at `/api/mcp` (22 tools for Claude Desktop/Code, Cursor, n8n) |
 
-To learn more about Next.js, take a look at the following resources:
+## Notes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Scheduled runs (trackers, reviews, GSC sync, backups) and queued-task collection happen while the server is running, once a minute.
+- Own-IP / proxy SERP scraping is best-effort HTML parsing. DataForSEO is the reliable path.
+- To use it from other devices, set an app password (Settings → Remote access), then expose the server with Cloudflare Tunnel, Tailscale or a reverse proxy. Team members sign in at `/login` with their token.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Desktop app (Mac & Windows)
 
-## Deploy on Vercel
+SEO Forge also ships as a desktop app built with Electron. The app runs the same server locally and keeps its database in your user data folder (`~/Library/Application Support/SEO Forge/data` on Mac, `%APPDATA%\SEO Forge\data` on Windows). Use **Help → Open data folder** to find it.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run dist:mac     # builds release/SEO Forge-<version>-arm64.dmg (or x64 on Intel)
+npm run dist:win     # builds the Windows installer (run on Windows)
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Pushing a tag such as `v1.0.0` runs `.github/workflows/desktop.yml`, which builds the Mac (Apple Silicon and Intel) and Windows installers on GitHub's runners and attaches them to a GitHub release.
+
+The builds are not code-signed. On Mac, right-click the app and choose **Open** the first time (or run `xattr -dr com.apple.quarantine "/Applications/SEO Forge.app"`). On Windows, choose **More info → Run anyway** in SmartScreen.

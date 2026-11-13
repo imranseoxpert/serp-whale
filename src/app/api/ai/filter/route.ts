@@ -1,0 +1,3 @@
+import { handler, body } from "@/lib/api";
+import { aiComplete, parseJsonLoose } from "@/lib/ai";
+export const POST = handler(async (req) => { const b = await body<{ text: string }>(req); const out = await aiComplete({ prompt: `Convert this plain-English Search Console filter into JSON with optional keys: query (string), queryMode (contains|not_contains|exact|regex), page (string), pageMode (contains|not_contains|exact|regex), minImpressions (number as string), posMin, posMax (numbers as strings). Use regex when the user describes a pattern (e.g. questions → "^(how|what|why|when|where|who|which)\\\\b"). Request: "${b.text}". Return JSON only.`, json: true, maxTokens: 300, temperature: 0 }); return { filter: parseJsonLoose<Record<string, string>>(out) }; });

@@ -1,0 +1,16 @@
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { api } from "@/components/api";
+import { Page, Card, Field, Button, ErrorBox } from "@/components/ui";
+import { ReportsIndex } from "@/components/Reports";
+export default function MetaOpt() {
+  const router = useRouter(); const [urls, setUrls] = useState(""); const [name, setName] = useState(""); const [model, setModel] = useState(""); const [instr, setInstr] = useState(""); const [brand, setBrand] = useState(""); const [workers, setWorkers] = useState(3); const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);
+  const parse = () => { const lines = urls.split(/\r?\n/).map((l) => l.trim()).filter(Boolean); const list: string[] = []; const kw: Record<string, string> = {}; for (const l of lines) { const [u, k] = l.split(/\s*[|,\t]\s*/); list.push(u); if (k) kw[u] = k; } return { list, kw }; };
+  const run = async () => { setBusy(true); setErr(null); try { const { list, kw } = parse(); const r = await api<{ id: number }>("/api/metadata-optimizer", { body: { name, urls: list, keywords: kw, model: model || undefined, instructions: instr || undefined, brand: brand || undefined, workers } }); router.push(`/metadata-optimizer/${r.id}`); } catch (e) { setErr((e as Error).message); setBusy(false); } };
+  const load = async () => { const sm = prompt("Sitemap URL"); if (!sm) return; setBusy(true); try { const r = await api<{ urls: { loc: string }[] }>("/api/sitemap-extractor", { body: { url: sm } }); setUrls(r.urls.map((u) => u.loc).join("\n")); } finally { setBusy(false); } };
+  return <Page title="Bulk SEO Metadata Optimizer" desc="Fetches each page's current title, meta description and H1, then rewrites them with cloud or local AI. Review, edit, and apply to WordPress in one click (with revert).">
+    <Card className="mb-4"><div className="grid md:grid-cols-3 gap-3"><Field label="URLs (one per line; optionally URL | target keyword)" className="md:row-span-3"><textarea className="input h-48 font-mono text-xs" value={urls} onChange={(e) => setUrls(e.target.value)} /><Button size="sm" className="mt-1" onClick={load} loading={busy}>Load from sitemap</Button></Field><Field label="Report name"><input className="input" value={name} onChange={(e) => setName(e.target.value)} /></Field><Field label="Brand name (appended to titles)"><input className="input" value={brand} onChange={(e) => setBrand(e.target.value)} /></Field><Field label="Model (blank = default)"><input className="input" value={model} onChange={(e) => setModel(e.target.value)} placeholder="openai:gpt-4.1-mini · ollama:qwen2.5:14b" /></Field><Field label="Parallel workers (1–8)"><input className="input" type="number" min={1} max={8} value={workers} onChange={(e) => setWorkers(Number(e.target.value))} /></Field><Field label="Custom instructions" className="md:col-span-2"><textarea className="input h-20" value={instr} onChange={(e) => setInstr(e.target.value)} placeholder="Tone of voice, rules, forbidden words…" /></Field></div><ErrorBox error={err} /><div className="mt-3"><Button variant="primary" loading={busy} onClick={run} disabled={!urls.trim()}>Optimize</Button></div></Card>
+    <ReportsIndex tool="metadata-optimizer" basePath="/metadata-optimizer" />
+  </Page>;
+}

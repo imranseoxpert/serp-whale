@@ -1,0 +1,3 @@
+import { handler, body } from "@/lib/api";
+import { generateOutline, saveOutline, manualHtml } from "@/lib/tools/content";
+export const POST = handler(async (req, { params }) => { const id = Number(params.id); const b = await body<{ action: string; keyword: string; outline?: unknown[]; meta?: Record<string, unknown>; model?: string; instructions?: string; url?: string; html?: string }>(req); if (b.action === "generate") return generateOutline(id, b.keyword, { model: b.model, instructions: b.instructions }); if (b.action === "save") return saveOutline(id, b.keyword, b.outline ?? [], b.meta ?? {}); if (b.action === "manual_html") return manualHtml(id, b.keyword, b.url!, b.html!); throw new Error("Unknown action"); });

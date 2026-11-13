@@ -1,0 +1,3 @@
+import { handler, body } from "@/lib/api";
+import { analyzeText, textFromInput } from "@/lib/tools/content";
+export const POST = handler(async (req) => { const b = await body<{ text?: string; html?: string; url?: string; provider?: "google" | "textrazor" | "dandelion" | "builtin"; language?: string }>(req); const { text, title } = await textFromInput(b); if (!text.trim()) throw new Error("No text to analyze"); const r = await analyzeText(text, { provider: b.provider, language: b.language }); const sentences = text.split(/(?<=[.!?])\s+/).slice(0, 400).map((s) => ({ text: s, entities: r.entities.filter((e) => s.toLowerCase().includes(e.name.toLowerCase())).map((e) => e.name).slice(0, 8) })); return { ...r, title, words: text.split(/\s+/).length, sentences }; });

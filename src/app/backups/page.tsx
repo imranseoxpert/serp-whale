@@ -1,0 +1,20 @@
+"use client";
+import { useState } from "react";
+import { api, useApi } from "@/components/api";
+import { Page, Card, Button, Spinner, Badge, fmt, ErrorBox } from "@/components/ui";
+import { DataTable } from "@/components/DataTable";
+export default function Backups() {
+  const { data, reload } = useApi<{ history: { id: number; destination: string; path: string; size: number; status: string; error: string | null; created_at: string }[]; files: { name: string; path: string; size: number }[] }>("/api/backups"); const settings = useApi<Record<string, string>>("/api/settings"); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<string | null>(null); const [err, setErr] = useState<string | null>(null);
+  const run = async (destination: "local" | "s3") => { setBusy(true); setErr(null); setMsg(null); try { const r = await api<{ path: string; size: number }>("/api/backups", { body: { destination } }); setMsg(`Backup written: ${r.path} (${fmt(r.size / 1024)} KB)`); reload(); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
+  const restore = async (file?: File, path?: string) => { if (!confirm("Stage this backup for restore? The running database is not touched until you swap the file in while the app is stopped.")) return; setBusy(true); setErr(null); try { let r: { staged: string; note: string }; if (file) { const fd = new FormData(); fd.append("file", file); const res = await fetch("/api/backups", { method: "POST", body: fd }); r = await res.json(); if (!res.ok) throw new Error((r as unknown as { error: string }).error); } else r = await api("/api/backups", { body: { restorePath: path } }); setMsg(`${r.staged} — ${r.note}`); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
+  if (!data) return <Spinner />;
+  const s = settings.data ?? {};
+  return <Page title="Backups & restore" desc="Consistent SQLite backups (all workspaces, reports, trackers, settings) to a local folder or S3-compatible storage (AWS S3, Cloudflare R2, DigitalOcean Spaces, MinIO). Keeps the last 14 versions. Optional AES-256 encryption keyed from the app password. Restore on a new computer by copying the file back." actions={<><Button loading={busy} onClick={() => run("local")}>Back up now (local)</Button><Button loading={busy} onClick={() => run("s3")} disabled={!s.backup_s3_bucket}>Back up to S3/R2</Button></>}>
+    <div className="text-xs text-muted mb-3">Schedule: {s.backup_days && s.backup_days !== "0" ? `every ${s.backup_days} day(s)` : "off"} · folder: {s.backup_dir || "data/backups"} · S3 bucket: {s.backup_s3_bucket || "not set"} · encryption: {s.backup_encrypt === "1" ? "on" : "off"} (configure in Settings → Backups)</div>
+    {msg && <div className="rounded-md border border-green-200 bg-green-50 text-green-900 text-sm px-3 py-2 mb-3">{msg}</div>}<ErrorBox error={err} />
+    <div className="grid lg:grid-cols-2 gap-4">
+      <Card title="Local backup files"><DataTable rows={data.files} rowKey={(r) => r.path} searchable={false} columns={[{ key: "name", label: "File" }, { key: "size", label: "Size", numeric: true, render: (r) => `${fmt(r.size / 1024)} KB` }, { key: "path", label: "", render: (r) => <button className="text-xs text-brand" onClick={() => restore(undefined, r.path)}>restore</button> }]} /><div className="mt-3 text-sm"><span className="label">Restore from an uploaded file</span><input type="file" onChange={(e) => e.target.files?.[0] && restore(e.target.files[0])} /></div></Card>
+      <Card title="History"><DataTable rows={data.history} rowKey={(r) => r.id} searchable={false} columns={[{ key: "created_at", label: "When" }, { key: "destination", label: "Destination" }, { key: "status", label: "Status", render: (r) => <Badge tone={r.status === "ok" ? "ok" : "bad"}>{r.status}</Badge> }, { key: "size", label: "Size", numeric: true, render: (r) => `${fmt(r.size / 1024)} KB` }, { key: "path", label: "Path", render: (r) => <span className="text-xs break-all">{r.error ?? r.path}</span> }]} /></Card>
+    </div>
+  </Page>;
+}

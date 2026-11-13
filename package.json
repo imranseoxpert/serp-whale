@@ -1,27 +1,102 @@
 {
   "name": "seo-forge",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "desktop:build": "next build && node scripts/prepare-desktop.mjs",
+    "desktop:dev": "npm run desktop:build && electron .",
+    "dist:mac": "npm run desktop:build && electron-builder --mac --publish never",
+    "dist:win": "npm run desktop:build && electron-builder --win --publish never"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1167.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "better-sqlite3": "^13.1.1",
+    "cheerio": "^1.2.0",
+    "fast-xml-parser": "^5.12.0",
+    "google-auth-library": "^11.3.4",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.72.0",
+    "next": "15.5.29",
+    "nodemailer": "^10.5.0",
+    "papaparse": "^5.7.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "next": "15.5.29"
+    "react-leaflet": "^5.0.0",
+    "recharts": "^3.10.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "typescript": "^5",
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/leaflet": "^1.9.22",
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
+    "@types/papaparse": "^5.5.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@tailwindcss/postcss": "^4",
-    "tailwindcss": "^4",
+    "electron": "^45.3.1",
+    "electron-builder": "^26.18.0",
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
-    "@eslint/eslintrc": "^3"
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  },
+  "allowScripts": {
+    "better-sqlite3@13.1.1": true
+  },
+  "productName": "SEO Forge",
+  "description": "Local-first SEO toolkit powered by DataForSEO",
+  "author": "SEO Forge",
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "app.seoforge.desktop",
+    "productName": "SEO Forge",
+    "copyright": "Copyright \u00a9 2026",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json",
+      "!node_modules{,/**/*}"
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": [
+        {
+          "target": "dmg"
+        },
+        {
+          "target": "zip"
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    },
+    "afterPack": "scripts/after-pack.cjs"
   }
 }

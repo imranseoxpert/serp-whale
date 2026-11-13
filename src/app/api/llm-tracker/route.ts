@@ -1,0 +1,5 @@
+import { handler, body, num } from "@/lib/api";
+import { getDb, j } from "@/lib/db";
+import { createLlm, type Tracker } from "@/lib/tools/llm-tracker";
+export const GET = handler(async (_req, { ws }) => (getDb().prepare("SELECT t.*, (SELECT COUNT(*) FROM llm_snapshots s WHERE s.tracker_id=t.id AND status='done') runs, (SELECT status FROM llm_snapshots s WHERE s.tracker_id=t.id ORDER BY id DESC LIMIT 1) last_status FROM llm_trackers t WHERE workspace_id=? ORDER BY created_at DESC").all(ws) as Tracker[]).map((t) => ({ ...t, brands: j(t.brands, []), engines: j(t.engines, []), terms: j(t.terms, []), tags: j(t.tags, []), competitors: j(t.competitors, []) })));
+export const POST = handler(async (req, { ws }) => { const b = await body<Parameters<typeof createLlm>[1]>(req); if (!b.brands?.length || !b.terms?.length || !b.engines?.length) throw new Error("Brand, search terms and at least one engine are required"); return { id: createLlm(ws, { ...b, location_code: num(b.location_code, 2840), language_code: b.language_code || "en" }) }; });

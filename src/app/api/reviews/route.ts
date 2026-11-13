@@ -1,0 +1,5 @@
+import { handler, body, num } from "@/lib/api";
+import { getDb } from "@/lib/db";
+import { createFetcher, runFetcher } from "@/lib/tools/reviews";
+export const GET = handler(async (_req, { ws }) => getDb().prepare("SELECT f.*, (SELECT COUNT(*) FROM review_snapshots s WHERE s.fetcher_id=f.id) snapshots, (SELECT COUNT(*) FROM reviews r WHERE r.fetcher_id=f.id) reviews, (SELECT rating FROM review_snapshots s WHERE s.fetcher_id=f.id AND status='completed' ORDER BY id DESC LIMIT 1) rating, (SELECT status FROM review_snapshots s WHERE s.fetcher_id=f.id ORDER BY id DESC LIMIT 1) last_status FROM review_fetchers f WHERE workspace_id=? ORDER BY name").all(ws));
+export const POST = handler(async (req, { ws }) => { const b = await body<Record<string, unknown> & { run?: boolean }>(req); const id = createFetcher(ws, { ...b, location_code: num(b.location_code, 2840) } as Parameters<typeof createFetcher>[1]); if (b.run !== false) { try { await runFetcher(id); } catch (e) { console.error(e); } } return { id }; });

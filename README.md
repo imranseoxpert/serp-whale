@@ -45,6 +45,6 @@ npm run dist:mac     # builds release/SEO Forge-<version>-arm64.dmg (or x64 on I
 npm run dist:win     # builds the Windows installer (run on Windows)
 ```
 
-Pushing a tag such as `v1.0.0` runs `.github/workflows/desktop.yml`, which builds the Mac (Apple Silicon and Intel) and Windows installers on GitHub's runners and attaches them to a GitHub release.
+Pushing a tag such as `v1.0.0` runs `.github/workflows/desktop.yml`, which builds the Mac (Apple Silicon and Intel) and Windows installers on GitHub's runners and attaches them to that tag's GitHub release. You can also run it by hand from the Actions tab (Desktop builds → Run workflow); the installers then appear as downloadable artifacts.
 
 The builds are not code-signed. On Mac, right-click the app and choose **Open** the first time (or run `xattr -dr com.apple.quarantine "/Applications/SEO Forge.app"`). On Windows, choose **More info → Run anyway** in SmartScreen.

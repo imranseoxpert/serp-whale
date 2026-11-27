@@ -1,4 +1,8 @@
-Serpsmith 2.0 (formerly SEO Forge) is rebuilt in Rust with Tauri.
+**2.0.1 fixes "Invalid Field: 'language_code'. (40501)".** DataForSEO's Labs and AI data (Traffic Analytics, competitors, ranked keywords, AI Visibility, LLM mentions) exist for about 94 countries, each in one or a few languages: Bangladesh, for example, has Bengali only. Picking another language, such as English, made those tools fail. They now use a language DataForSEO has for the country (and a city's country), or say plainly when a country has no data. Google SERP and keyword tools still use exactly the language you pick. If an AI Visibility run failed this way, run it again; the failed run was not charged.
+
+---
+
+Serpsmith 2.0 (formerly SEO Forge) was rebuilt in Rust with Tauri.
 
 - **Much lighter:** the installers are a few MB instead of about 135 MB, and the app uses roughly 100 MB of memory.
 - **Same features:** every tool and API was ported to Rust and checked against the 1.x responses.

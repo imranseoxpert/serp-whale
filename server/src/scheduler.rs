@@ -55,7 +55,12 @@ pub async fn tick() {
         for r in rows {
             let id = r["id"].as_i64().unwrap_or(0);
             // ADR-012: tables without `schedule_hour` (llm_trackers, review_fetchers) run as soon as they are due.
-            let sh = db::get(&format!("SELECT schedule_hour FROM {table} WHERE id = ?"), [id]).ok().flatten();
+            let sh = db::get(
+                &format!("SELECT schedule_hour FROM {table} WHERE id = ?"),
+                [id],
+            )
+            .ok()
+            .flatten();
             if let Some(h) = sh.as_ref().and_then(|v| v["schedule_hour"].as_i64())
                 && h != hour
             {

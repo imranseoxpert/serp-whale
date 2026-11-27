@@ -165,8 +165,157 @@ fn status_of(v: &Value) -> i64 {
     v["status_code"].as_i64().unwrap_or(0)
 }
 
+/* ---------- ADR-014: language/location pairs for Labs and AI data ----------
+DataForSEO Labs and the AI-optimization APIs only have data for ~94 countries, each in a few languages
+(Bangladesh: Bengali only). The language list in the UI is Google's full list, so a pair like
+Bangladesh + English was rejected with 40501. Before such a call, the task is moved to a pair DataForSEO has. */
+
+/// Supported pairs for one API family: location -> languages (first = main), country ISO -> location.
+#[derive(Default)]
+pub struct Avail {
+    by_loc: HashMap<i64, Vec<String>>,
+    by_iso: HashMap<String, i64>,
+    names: HashMap<i64, String>,
+}
+
+impl Avail {
+    fn from_result(rows: &[Value]) -> Avail {
+        let mut a = Avail::default();
+        for r in rows {
+            let Some(code) = r["location_code"].as_i64() else {
+                continue;
+            };
+            let langs: Vec<String> = r["available_languages"]
+                .as_array()
+                .map(|l| {
+                    l.iter()
+                        .filter_map(|x| x["language_code"].as_str().map(str::to_string))
+                        .collect()
+                })
+                .unwrap_or_default();
+            if let Some(iso) = r["country_iso_code"].as_str() {
+                a.by_iso.entry(iso.to_uppercase()).or_insert(code);
+            }
+            a.names
+                .insert(code, r["location_name"].as_str().unwrap_or("").to_string());
+            a.by_loc.insert(code, langs);
+        }
+        a
+    }
+}
+
+/// The family whose locations_and_languages list governs `path`, if any.
+fn lang_family(path: &str) -> Option<&'static str> {
+    if path.starts_with("/v3/dataforseo_labs/google/") {
+        Some("dataforseo_labs")
+    } else if path.starts_with("/v3/ai_optimization/llm_mentions/") {
+        Some("ai_optimization/llm_mentions")
+    } else if path.starts_with("/v3/ai_optimization/ai_keyword_data/") {
+        Some("ai_optimization/ai_keyword_data")
+    } else {
+        None
+    }
+}
+
+/// Move each task to a supported pair: a city or region goes to its country, an unsupported language to the
+/// country's main language. `lookup` gives a location's ISO country code and name.
+pub fn adjust_tasks(
+    body: &mut Value,
+    a: &Avail,
+    lookup: &dyn Fn(i64) -> (Option<String>, String),
+    what: &str,
+) -> Result<()> {
+    let Some(tasks) = body.as_array_mut() else {
+        return Ok(());
+    };
+    for t in tasks {
+        let Some(mut loc) = t["location_code"].as_i64() else {
+            continue;
+        };
+        if !a.by_loc.contains_key(&loc) {
+            let (iso, name) = lookup(loc);
+            match iso.and_then(|iso| a.by_iso.get(&iso.to_uppercase()).copied()) {
+                Some(country) => {
+                    t["location_code"] = json!(country);
+                    loc = country;
+                }
+                None => {
+                    return Err(err(
+                        format!(
+                            "DataForSEO {what} has no data for {} ({loc}). It covers {} countries; pick one of them.",
+                            name,
+                            a.by_loc.len()
+                        ),
+                        40501,
+                    ));
+                }
+            }
+        }
+        let langs = &a.by_loc[&loc];
+        let asked = t["language_code"].as_str().map(str::to_string);
+        let ok = asked.as_ref().is_some_and(|l| langs.contains(l));
+        if !ok
+            && let Some(main) = langs.first()
+            && let Some(m) = t.as_object_mut()
+        {
+            m.remove("language_name");
+            m.insert("language_code".into(), json!(main));
+        }
+    }
+    Ok(())
+}
+
+fn avail_cache() -> &'static RwLock<HashMap<&'static str, std::sync::Arc<Avail>>> {
+    static C: OnceLock<RwLock<HashMap<&'static str, std::sync::Arc<Avail>>>> = OnceLock::new();
+    C.get_or_init(Default::default)
+}
+
+async fn avail_for(family: &'static str) -> Result<std::sync::Arc<Avail>> {
+    if let Some(a) = avail_cache()
+        .read()
+        .ok()
+        .and_then(|c| c.get(family).cloned())
+    {
+        return Ok(a);
+    }
+    let path = format!("/v3/{family}/locations_and_languages");
+    let r = Box::pin(call(&path, None, &Opts::tool("locations").cache(7 * 86400))).await?;
+    let rows = r["tasks"][0]["result"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    let a = std::sync::Arc::new(Avail::from_result(&rows));
+    if !a.by_loc.is_empty()
+        && let Ok(mut c) = avail_cache().write()
+    {
+        c.insert(family, a.clone());
+    }
+    Ok(a)
+}
+
+fn lookup_location(code: i64) -> (Option<String>, String) {
+    let iso = db::text(
+        "SELECT country_iso_code FROM locations WHERE location_code = ? AND country_iso_code IS NOT NULL LIMIT 1",
+        params![code],
+    )
+    .ok()
+    .flatten();
+    (iso, location_name(code))
+}
+
 /// Low-level call. `body` None = GET, Some = POST.
-pub async fn call(path: &str, body: Option<Value>, opts: &Opts) -> Result<Value> {
+pub async fn call(path: &str, mut body: Option<Value>, opts: &Opts) -> Result<Value> {
+    if let (Some(family), Some(b)) = (lang_family(path), body.as_mut()) {
+        let what = if family == "dataforseo_labs" {
+            "Labs"
+        } else {
+            "AI data"
+        };
+        // If the list cannot be loaded, send the task as it is and let DataForSEO answer.
+        if let Ok(a) = avail_for(family).await {
+            adjust_tasks(b, &a, &lookup_location, what)?;
+        }
+    }
     let is_post = body.is_some();
     let default_days = crate::util::num(&Value::String(settings::get("dfs_cache_days", "0")), 0.0);
     let cache_sec = opts.cache_sec.unwrap_or(if default_days > 0.0 && is_post {
@@ -763,6 +912,79 @@ pub fn location_name(code: i64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn labs() -> Avail {
+        Avail::from_result(&[
+            json!({ "location_code": 2050, "location_name": "Bangladesh", "country_iso_code": "BD", "available_languages": [{ "language_code": "bn" }] }),
+            json!({ "location_code": 2840, "location_name": "United States", "country_iso_code": "US", "available_languages": [{ "language_code": "en" }, { "language_code": "es" }] }),
+        ])
+    }
+
+    #[test]
+    fn unsupported_language_becomes_the_main_one() {
+        let mut b = json!([{ "target": "amirabd.com", "location_code": 2050, "language_code": "en", "language_name": "English" }]);
+        adjust_tasks(&mut b, &labs(), &|_| (None, String::new()), "Labs").unwrap();
+        assert_eq!(
+            b,
+            json!([{ "target": "amirabd.com", "location_code": 2050, "language_code": "bn" }])
+        );
+    }
+
+    #[test]
+    fn supported_pairs_are_untouched() {
+        let mut b = json!([{ "location_code": 2840, "language_code": "es" }, { "keyword": "x" }]);
+        let before = b.clone();
+        adjust_tasks(&mut b, &labs(), &|_| (None, String::new()), "Labs").unwrap();
+        assert_eq!(b, before);
+    }
+
+    #[test]
+    fn city_moves_to_its_country() {
+        let mut b = json!([{ "location_code": 1001937, "language_code": "en" }]);
+        adjust_tasks(
+            &mut b,
+            &labs(),
+            &|c| ((c == 1001937).then(|| "bd".to_string()), "Dhaka".into()),
+            "Labs",
+        )
+        .unwrap();
+        assert_eq!(b, json!([{ "location_code": 2050, "language_code": "bn" }]));
+    }
+
+    #[test]
+    fn uncovered_country_is_a_clear_error() {
+        let mut b = json!([{ "location_code": 2004, "language_code": "en" }]);
+        let e = adjust_tasks(
+            &mut b,
+            &labs(),
+            &|_| (Some("AF".into()), "Afghanistan".into()),
+            "Labs",
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            e.contains("has no data for Afghanistan (2004)") && e.contains("covers 2 countries"),
+            "{e}"
+        );
+    }
+
+    #[test]
+    fn only_labs_and_ai_paths_are_checked() {
+        assert_eq!(
+            lang_family("/v3/dataforseo_labs/google/ranked_keywords/live"),
+            Some("dataforseo_labs")
+        );
+        assert_eq!(
+            lang_family("/v3/ai_optimization/llm_mentions/search/live"),
+            Some("ai_optimization/llm_mentions")
+        );
+        assert_eq!(lang_family("/v3/serp/google/organic/live/advanced"), None);
+        assert_eq!(
+            lang_family("/v3/ai_optimization/chat_gpt/llm_responses/live"),
+            None
+        );
+    }
+
     #[test]
     fn cache_key_matches_node() {
         // node -e 'crypto.createHash("sha1").update("/v3/x"+JSON.stringify(null)).digest("hex")'

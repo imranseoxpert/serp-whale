@@ -96,3 +96,15 @@ folder is copied across (the original is kept). Internal names stay so data and 
 Consequences: Existing MCP client configs keep working (same URL) but show the old key until re-added. The GitHub
 repository is still named seo-forge; renaming it is the user's call. The Electron build's data folder follows its
 productName, so a v1 Electron build made after this change would also use the Serpsmith folder.
+
+## ADR-014: Labs and AI requests use a language DataForSEO has for that country
+Status: accepted (2026-11-27, user reported "Invalid Field: 'language_code'. (40501)" for amirabd.com, Bangladesh, English)
+Context: The Language list is Google's full list for every location, but DataForSEO Labs and the AI-optimization APIs
+(llm_mentions, ai_keyword_data) cover only ~94 countries, each in a few languages (Bangladesh: `bn` only). The 1.x app had
+the same problem.
+Decision: `dfs::call` checks every task sent to `/v3/dataforseo_labs/google/*`, `/v3/ai_optimization/llm_mentions/*`
+and `/v3/ai_optimization/ai_keyword_data/*` against that family's free `locations_and_languages` list (cached 7 days in
+the API cache, then in memory). A city or region moves to its country; an unsupported language becomes the country's main
+language; a country with no data fails with a readable message. SERP, Keywords Data and other APIs are untouched.
+Consequences: Results for such countries come in the supported language (Bengali for Bangladesh), not the one picked.
+A deliberate difference from 1.x.

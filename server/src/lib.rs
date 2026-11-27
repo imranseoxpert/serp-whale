@@ -62,8 +62,19 @@ fn serve_embedded(path: &str) -> Response {
     match file {
         Some(f) => {
             let mime = f.metadata.mimetype().to_string();
-            let cache = if name.starts_with("assets/") { "public, max-age=31536000, immutable" } else { "no-cache" };
-            ([(axum::http::header::CONTENT_TYPE, mime), (axum::http::header::CACHE_CONTROL, cache.to_string())], f.data.into_owned()).into_response()
+            let cache = if name.starts_with("assets/") {
+                "public, max-age=31536000, immutable"
+            } else {
+                "no-cache"
+            };
+            (
+                [
+                    (axum::http::header::CONTENT_TYPE, mime),
+                    (axum::http::header::CACHE_CONTROL, cache.to_string()),
+                ],
+                f.data.into_owned(),
+            )
+                .into_response()
         }
         None => (StatusCode::NOT_FOUND, "UI not built").into_response(),
     }

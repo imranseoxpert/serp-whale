@@ -46,3 +46,8 @@ next-env.d.ts
 # desktop builds
 /release
 /build/*.svg.png
+
+/target
+
+# Vite SPA build (embedded into the Rust binary at compile time)
+/ui/dist

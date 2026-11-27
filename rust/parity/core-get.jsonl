@@ -1,0 +1,26 @@
+{"path": "/api/workspaces"}
+{"path": "/api/settings"}
+{"path": "/api/settings/defaults"}
+{"path": "/api/auth"}
+{"path": "/api/locations"}
+{"path": "/api/locations?q=new%20york"}
+{"path": "/api/locations?countries=1&q=un"}
+{"path": "/api/languages"}
+{"path": "/api/reports?tool=bulk-keyword-metrics"}
+{"path": "/api/reports?tool=nothing"}
+{"path": "/api/reports/4"}
+{"path": "/api/reports/15?items=0"}
+{"path": "/api/reports/15?kind=cluster"}
+{"path": "/api/reports/19?kinds=row,summary"}
+{"path": "/api/reports/999999"}
+{"path": "/api/reports/abc"}
+{"path": "/api/task-monitor"}
+{"path": "/api/task-monitor?mode=all"}
+{"path": "/api/dashboard", "ignore": ["$.totals", "$.byTool", "$.spend"]}
+{"path": "/api/annotations?type=rank&id=1"}
+{"path": "/api/annotations"}
+{"method": "POST", "path": "/api/settings/test", "body": {"what": "nope"}}
+{"method": "POST", "path": "/api/task-monitor", "body": {"action": "bogus"}}
+{"method": "POST", "path": "/api/workspaces", "body": {"name": "  "}}
+{"method": "POST", "path": "/api/workspaces/move", "body": {"table": "settings", "ids": [1], "to": 1}}
+{"method": "DELETE", "path": "/api/workspaces?id=1"}

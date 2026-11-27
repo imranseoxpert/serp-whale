@@ -177,7 +177,7 @@ export async function extractSitemap(url: string, o: { maxUrls?: number; followI
   const parser = new XMLParser({ ignoreAttributes: false });
   const out: { loc: string; lastmod?: string; source: string }[] = []; const sitemaps: string[] = []; const errors: string[] = []; const seen = new Set<string>();
   const max = o.maxUrls ?? 200000;
-  const headers = { "user-agent": "Mozilla/5.0 (compatible; SEOForge/1.0; +https://localhost)", accept: "application/xml,text/xml,text/html,*/*" };
+  const headers = { "user-agent": "Mozilla/5.0 (compatible; Serpsmith/1.0; +https://localhost)", accept: "application/xml,text/xml,text/html,*/*" };
   const fetchBody = async (u: string) => { const r = await fetch(u, { headers, signal: AbortSignal.timeout(60000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); if (u.endsWith(".gz") || r.headers.get("content-type")?.includes("gzip")) { const { gunzipSync } = await import("node:zlib"); return gunzipSync(Buffer.from(await r.arrayBuffer())).toString("utf8"); } return r.text(); };
   let type = "xml";
   const walk = async (u: string, depth: number) => {

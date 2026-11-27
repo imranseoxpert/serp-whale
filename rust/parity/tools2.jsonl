@@ -1,0 +1,32 @@
+{"method": "POST", "path": "/api/traffic-analytics", "body": {"target": "https://www.runnersworld.com/", "section": "overview", "location_code": 2840, "language_code": "en"}}
+{"method": "POST", "path": "/api/traffic-analytics", "body": {"target": "runnersworld.com", "section": "keywords", "limit": 10, "location_code": 2840, "language_code": "en"}}
+{"method": "POST", "path": "/api/traffic-analytics", "body": {"target": "runnersworld.com", "section": "pages", "location_code": 2840, "language_code": "en"}}
+{"method": "POST", "path": "/api/traffic-analytics", "body": {"target": "runnersworld.com", "section": "competitors", "location_code": 2840, "language_code": "en"}}
+{"method": "POST", "path": "/api/traffic-analytics", "body": {"target": "runnersworld.com", "section": "subdomains", "location_code": 2840, "language_code": "en"}}
+{"method": "POST", "path": "/api/traffic-analytics", "body": {"target": "", "section": "overview"}}
+{"method": "POST", "path": "/api/traffic-analytics", "body": {"target": "x.com", "section": "nope"}}
+{"method": "POST", "path": "/api/backlinks", "body": {"target": "runnersworld.com", "section": "summary"}}
+{"method": "POST", "path": "/api/backlinks", "body": {"target": "runnersworld.com", "section": "backlinks", "limit": 5, "filters": [{"field": "dofollow", "op": "=", "value": true}, {"field": "", "op": "=", "value": 1}]}}
+{"method": "POST", "path": "/api/backlinks", "body": {"target": "runnersworld.com", "section": "referring_domains", "limit": 5}}
+{"method": "POST", "path": "/api/backlinks", "body": {"target": "runnersworld.com", "section": "anchors", "limit": 5}}
+{"method": "POST", "path": "/api/backlinks", "body": {"target": "runnersworld.com", "section": "pages", "limit": 5}}
+{"method": "POST", "path": "/api/backlinks", "body": {"target": "runnersworld.com", "section": "competitors", "limit": 5}}
+{"method": "POST", "path": "/api/backlink-gap", "body": {"mine": "runnersworld.com", "competitors": ["rtings.com", "runningwarehouse.com"], "mode": "any", "limit": 5}}
+{"method": "POST", "path": "/api/content-gap", "body": {"mine": "runnersworld.com", "competitors": ["rtings.com"], "mode": "missing", "limit": 10, "location_code": 2840, "language_code": "en"}}
+{"method": "POST", "path": "/api/content-gap", "body": {"mine": "runnersworld.com", "competitors": ["rtings.com"], "mode": "weak", "limit": 10, "location_code": 2840, "language_code": "en"}}
+{"method": "POST", "path": "/api/backlink-gap", "body": {"mine": "", "competitors": []}}
+{"path": "/api/nap-finder"}
+{"method": "POST", "path": "/api/nap-finder", "body": {"business": "Joe's Pizza", "address_line_1": "7 Carmine St", "city": "New York", "state": "NY", "postal_code": "10014", "phones": [" (212) 366-1182 ", ""], "exclude": ["yelp.com"], "preview": true}}
+{"method": "POST", "path": "/api/nap-finder", "body": {"phones": []}}
+{"method": "POST", "path": "/api/nlp", "body": {"text": "Apple Inc makes the iPhone in California. Tim Cook leads Apple Inc. The iPhone is popular. Running shoes, running shoes and running shoes are sold by Nike and Adidas! Nike makes running shoes?", "provider": "builtin"}}
+{"method": "POST", "path": "/api/nlp", "body": {"html": "<html><head><title>Hello World</title></head><body><main><p>New York City is big. New York City has parks. New York City.</p></main></body></html>", "provider": "builtin"}}
+{"method": "POST", "path": "/api/nlp", "body": {"text": "   "}}
+{"method": "POST", "path": "/api/sitemap-extractor", "body": {"url": "https://www.sitemaps.org/sitemap.xml"}}
+{"method": "POST", "path": "/api/sitemap-extractor", "body": {"url": "example.com"}}
+{"method": "POST", "path": "/api/sitemap-extractor", "body": {"url": "https://www.rust-lang.org/feeds/releases.xml"}}
+{"path": "/api/embeddings"}
+{"path": "/api/indexing-log"}
+{"path": "/api/proxy-text?url=ftp://x"}
+{"method": "POST", "path": "/api/indexnow", "body": {"urls": [], "key": "abc"}}
+{"method": "POST", "path": "/api/metadata-optimizer", "body": {"urls": []}}
+{"method": "POST", "path": "/api/check-mentions", "body": {"pairs": [{"url": "", "keyword": "x"}]}}

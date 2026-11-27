@@ -1,0 +1,27 @@
+{"path": "/api/ai-visibility/20"}
+{"path": "/api/ai-visibility/20?kind=answer"}
+{"path": "/api/ai-visibility/999"}
+{"path": "/api/gsc/properties"}
+{"path": "/api/gsc/tests"}
+{"path": "/api/gsc/trackers"}
+{"path": "/api/ga4"}
+{"path": "/api/service-accounts"}
+{"method": "POST", "path": "/api/service-accounts", "body": {"json": "nope"}}
+{"method": "POST", "path": "/api/service-accounts", "body": {"json": "{\"client_email\": \"x\"}"}}
+{"path": "/api/gsc/trackers?id=999"}
+{"path": "/api/backups"}
+{"path": "/api/shared-reports"}
+{"path": "/api/share/nope"}
+{"path": "/api/team"}
+{"path": "/api/mcp"}
+{"method": "POST", "path": "/api/mcp", "body": {"jsonrpc": "2.0", "id": 1, "method": "initialize"}}
+{"method": "POST", "path": "/api/mcp", "body": {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}}
+{"method": "POST", "path": "/api/mcp", "body": {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "list_rank_trackers"}}}
+{"method": "POST", "path": "/api/mcp", "body": {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "get_rank_tracker", "arguments": {"id": 1}}}}
+{"method": "POST", "path": "/api/mcp", "body": {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "get_gmb_tracker", "arguments": {"id": 1}}}}
+{"method": "POST", "path": "/api/mcp", "body": {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "get_llm_tracker", "arguments": {"id": 1}}}}
+{"method": "POST", "path": "/api/mcp", "body": {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "list_reports", "arguments": {"tool": "paa"}}}}
+{"method": "POST", "path": "/api/mcp", "body": {"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "whats_new"}}}
+{"method": "POST", "path": "/api/mcp", "body": {"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {"name": "nope"}}}
+{"method": "POST", "path": "/api/mcp", "body": {"jsonrpc": "2.0", "id": 10, "method": "bogus"}}
+{"method": "POST", "path": "/api/mcp", "body": {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": {"name": "get_rank_tracker", "arguments": {"id": 999}}}}

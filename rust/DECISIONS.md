@@ -1,0 +1,98 @@
+# SEO Forge → Rust + Tauri: decisions
+
+All accepted by the user on 2026-11-27 ("Yes, all" to Q1–Q10). Numbers are never reused; a changed
+decision gets a new ADR that supersedes the old one.
+
+## ADR-001: Tauri shell with an embedded axum server
+Status: accepted (2026-11-27)
+Context: The app is an HTTP server (Next.js API routes) plus a web UI. The MCP endpoint (`/api/mcp`),
+share links (`/share/{token}`) and team access from other browsers all need real HTTP.
+Decision: One Rust binary. Tauri v2 owns the window; on start it binds an axum server on
+127.0.0.1 (free port, or `PORT`) that serves `/api/*` and the static UI, and the window loads it.
+Consequences: Same-origin fetches, cookies and the MCP endpoint keep working. No Tauri IPC commands
+for app data. A headless mode (`seo-forge --server`) runs the same server without a window.
+
+## ADR-002: Keep React; move from Next.js to a Vite SPA
+Status: accepted (2026-11-27)
+Context: Next.js needs Node at runtime. No Rust UI framework matches React's table, chart and map
+libraries for polish.
+Decision: The UI stays React + TypeScript + Tailwind v4, built by Vite into static files with React
+Router. Small shims replace `next/link`, `next/navigation` and `next/dynamic`.
+Consequences: No Node at runtime. The UI is a `keep` unit: it stays TypeScript, outside the Rust crates.
+
+## ADR-003: Port the UI unchanged first, redesign after parity
+Status: accepted (2026-11-27)
+Decision: The first Vite build keeps today's screens so the old and new apps can be compared screen by
+screen. Then a full redesign: design tokens, light and dark themes, a ⌘K palette, a native-style title
+bar, virtualized tables, reworked dashboards.
+
+## ADR-004: Scope is everything
+Status: accepted (2026-11-27)
+Decision: All 49 tools, plus the MCP server, scheduler, automations, S3 backups, SMTP email, team
+login, share links, GSC/GA4 and the AI providers. Nothing is dropped.
+
+## ADR-005: Equivalence bar
+Status: accepted (2026-11-27)
+Decision: Every `/api/*` route returns the same status and the same JSON, compared after normalizing
+key order, timestamps, generated ids and durations. Error messages may be worded differently; the
+status code and the presence of an `error` field must match.
+
+## ADR-006: Recording budget
+Status: accepted (2026-11-27)
+Decision: Up to $3 of DataForSEO credit may be spent, once, recording real responses. The `cache`
+table (72 entries already) is used first. Later checks replay the recordings and cost nothing.
+
+## ADR-007: Same database, schema and data folder
+Status: accepted (2026-11-27)
+Decision: The Rust app opens the existing `seo-forge.sqlite` with the same tables and columns. The data
+folder is `SEO_FORGE_DATA_DIR`, else the OS app-data folder Electron used (`userData/data`), with
+`data/` in the working directory in dev. Settings keys and JSON blobs stay byte-compatible.
+Consequences: Schema changes are additive only (`CREATE TABLE IF NOT EXISTS`, `ALTER TABLE ADD`).
+
+## ADR-008: Crates
+Status: accepted (2026-11-27)
+Decision: tokio, axum, tower-http (static files, CORS), rusqlite (`bundled`), reqwest (`rustls-tls`,
+`json`, `gzip`), serde/serde_json (`preserve_order`), scraper (cheerio), quick-xml (fast-xml-parser),
+csv (papaparse), lettre (nodemailer), a hand-written SigV4 signer over reqwest (AWS SDK), jsonwebtoken
+(google-auth-library), chrono, uuid, regex (fancy-regex only where lookaround is needed), tauri v2.
+MCP stays hand-written JSON-RPC.
+
+## ADR-009: Targets
+Status: accepted (2026-11-27)
+Decision: macOS arm64 and x64, Windows 10/11 x64 (WebView2), built on GitHub Actions. No code
+signing and no auto-updater for now. Size goal: installers under 20 MB.
+
+## ADR-010: Checkpoints and cutover
+Status: accepted (2026-11-27)
+Decision: Work on the `tauri` branch; `main` keeps the Electron app and v1.0.0. Stop for the user's
+go-ahead after (1) Rust core, (2) all APIs, (3) UI moved and redesigned, (4) installers. Ship as
+v2.0.0 once replay passes; Electron is removed only when the user says so.
+
+## ADR-011: Exact float round-trip for passed-through API values
+Status: accepted (2026-11-27)
+Context: Parity found last-digit differences (e.g. `14615.022319977637` vs `…636`) in DataForSEO values the
+port only passes through. serde_json's default float parser is fast but not exact; V8's is exact.
+Decision: serde_json is built with `float_roundtrip`. Numbers computed by the port use `db::num` (integral
+floats print as integers, like JSON.stringify).
+Consequences: Slightly slower float parsing; every passed-through number is bit-identical to the original.
+
+## ADR-012: Scheduled LLM and review runs work
+Status: accepted (2026-11-27, user: "Yes, fix and go")
+Context: The original scheduler read `schedule_hour` from every tracker table; llm_trackers and review_fetchers have no
+such column, so the query threw, the tick ended early and those schedules (plus GSC sync and backups that tick) never ran.
+Decision: When a table has no `schedule_hour`, the tracker runs as soon as it is due; the rest of the tick continues.
+Consequences: A deliberate behavior difference from the original. MCP auth also rejects `Bearer undefined` (security).
+
+## ADR-013: The app is renamed Serpsmith
+Status: accepted (2026-11-27, user: "change the app name, already this name is established in the market"; picked Serpsmith)
+Context: "SEO Forge" is already used by another product. Candidates were searched: Rankwright is an SEO agency;
+Serpsmith, Rankloom and Serplane showed no product (a web search, not a trademark check).
+Decision: Every user-visible name is Serpsmith: window/page titles, sidebar, sign-in, report and email defaults, MCP
+server name, user agents, bundle id `app.serpsmith.desktop`, executable `serpsmith`, installers. The desktop data folder
+is `<data_dir>/Serpsmith/data`; on first launch, if it is missing and `<data_dir>/SEO Forge/data` has a database, that
+folder is copied across (the original is kept). Internal names stay so data and integrations keep working: database file
+`seo-forge.sqlite`, backup salt/default key and `seo-forge-` backup prefix (old encrypted backups still decrypt), env vars
+`SEO_FORGE_*`, crate `seo-forge-server`, webhook header `x-seo-forge-secret`, cookie names.
+Consequences: Existing MCP client configs keep working (same URL) but show the old key until re-added. The GitHub
+repository is still named seo-forge; renaming it is the user's call. The Electron build's data folder follows its
+productName, so a v1 Electron build made after this change would also use the Serpsmith folder.

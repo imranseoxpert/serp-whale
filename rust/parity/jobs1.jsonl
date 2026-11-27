@@ -1,0 +1,7 @@
+{"path": "/api/bulk-keyword-metrics", "body": {"keywords": "running shoes\ntrail running shoes\nRunning Shoes", "source": "labs", "location_code": 2840, "language_code": "en"}}
+{"path": "/api/search-intent", "body": {"keywords": "buy running shoes\nhow to clean shoes", "language_code": "en"}}
+{"path": "/api/autocomplete", "body": {"seeds": "trail shoes", "engine": "google", "location_code": 2840, "language_code": "en", "letters": false, "questions": false, "exclude": "", "workers": 3}}
+{"path": "/api/paa", "body": {"keywords": "how to clean running shoes", "location_code": 2840, "language_code": "en", "depth": 1}}
+{"path": "/api/serp-extractor", "body": {"keywords": "trail running shoes", "location_code": 2840, "language_code": "en", "depth": 10}}
+{"path": "/api/ads-vision", "body": {"keywords": "running shoes sale", "location_code": 2840, "language_code": "en"}}
+{"path": "/api/serp-clustering", "kinds": "kw,serp,cluster,unclustered", "body": {"keywords": [{"keyword": "best running shoes"}, {"keyword": "running shoes best"}, {"keyword": "top running shoes"}, {"keyword": "trail running shoes"}], "location_code": 2840, "language_code": "en", "threshold": 3, "twins": true, "target_domain": "runnersworld.com"}}

@@ -1,17 +1,27 @@
-# SEO Forge
+# Serpsmith
 
-A local-first SEO toolkit modeled on SEO Utils (seoutils.app). It runs as a Next.js app on your machine, stores everything in a local SQLite file, and uses **your own DataForSEO account** for SERP, keyword, backlink, traffic, Maps, reviews and AI-search data. Every DataForSEO call is logged with its cost, cached when possible, and queued tasks are tracked so paid results are never lost.
+A local-first SEO toolkit modeled on SEO Utils (seoutils.app), formerly called SEO Forge. It runs on your machine as a small Rust app (Tauri desktop shell, axum server, React UI), stores everything in a local SQLite file, and uses **your own DataForSEO account** for SERP, keyword, backlink, traffic, Maps, reviews and AI-search data. Every DataForSEO call is logged with its cost, cached when possible, and queued tasks are tracked so paid results are never lost.
 
 ## Quick start
 
+Download the installer for your computer from the latest [GitHub release](../../releases/latest), or build it yourself:
+
 ```bash
 npm install
-npm run dev          # http://localhost:3000
+npm run tauri build -- --bundles dmg    # Mac: target/release/bundle/dmg/Serpsmith_<version>_<arch>.dmg
+npm run tauri build -- --bundles nsis   # Windows: target/release/bundle/nsis/Serpsmith_<version>_x64-setup.exe
+```
+
+Building needs Node 22 and Rust (rustup.rs). For development, run the server and the UI separately:
+
+```bash
+PORT=3100 cargo run -p seo-forge-server   # API on http://localhost:3100 (data in ./data)
+npx vite                                  # UI on http://localhost:5173, proxies /api to :3100
 ```
 
 1. Open **Settings → Data source** and enter your DataForSEO API login and password (app.dataforseo.com → API Access). Use **Test connection**.
 2. Optional keys in Settings: OpenAI / Anthropic / Gemini / OpenRouter / Ollama (outlines, metadata, embeddings, AI explanations), Google NLP / TextRazor / Dandelion (entities, sentiment), Google Places, a Google service-account JSON (Search Console, Indexing API, GA4), SMTP, WordPress, IndexNow, S3/R2 backups.
-3. Production: `npm run build && npm start`. Data lives in `data/seo-forge.sqlite` (override with `SEO_FORGE_DATA_DIR`).
+3. Headless server: `cargo build --release -p seo-forge-server` gives one binary. Set `SEO_FORGE_DATA_DIR` for the data folder and `SEO_FORGE_STATIC_DIR=ui/dist` (after `npx vite build`) to serve the UI.
 
 Free tools work without DataForSEO: Bulk Autocomplete, Sitemap Extractor, Bulk Check Mentions, Log File Analysis, SERP UULE, NLP (built-in extractor), all Search Console / GA4 tools, IndexNow, Auto Indexing.
 
@@ -38,13 +48,10 @@ Free tools work without DataForSEO: Bulk Autocomplete, Sitemap Extractor, Bulk C
 
 ## Desktop app (Mac & Windows)
 
-SEO Forge also ships as a desktop app built with Electron. The app runs the same server locally and keeps its database in your user data folder (`~/Library/Application Support/SEO Forge/data` on Mac, `%APPDATA%\SEO Forge\data` on Windows). Use **Help → Open data folder** to find it.
+The desktop app is a single Rust binary: it starts the server on a free local port, with the UI built in, and opens a native window (WebKit on Mac, WebView2 on Windows). It keeps its database in your user data folder: `~/Library/Application Support/Serpsmith/data` on Mac, `%APPDATA%\Serpsmith\data` on Windows. On first launch it copies the data of an earlier SEO Forge install from the `SEO Forge` folder next to it; the old folder is left as it was. Links to other sites open in your browser.
 
-```bash
-npm run dist:mac     # builds release/SEO Forge-<version>-arm64.dmg (or x64 on Intel)
-npm run dist:win     # builds the Windows installer (run on Windows)
-```
+Pushing a tag such as `v2.0.0` runs `.github/workflows/desktop.yml`, which builds the Mac (Apple Silicon and Intel) and Windows installers on GitHub's runners and attaches them to that tag's GitHub release, with `.github/release-notes.md` as the notes. You can also run it by hand from the Actions tab (Desktop builds → Run workflow); the installers then appear as downloadable artifacts.
 
-Pushing a tag such as `v1.0.0` runs `.github/workflows/desktop.yml`, which builds the Mac (Apple Silicon and Intel) and Windows installers on GitHub's runners and attaches them to that tag's GitHub release. You can also run it by hand from the Actions tab (Desktop builds → Run workflow); the installers then appear as downloadable artifacts.
+The builds are not code-signed. On Mac, right-click the app and choose **Open** the first time (or run `xattr -dr com.apple.quarantine "/Applications/Serpsmith.app"`). On Windows, choose **More info → Run anyway** in SmartScreen.
 
-The builds are not code-signed. On Mac, right-click the app and choose **Open** the first time (or run `xattr -dr com.apple.quarantine "/Applications/SEO Forge.app"`). On Windows, choose **More info → Run anyway** in SmartScreen.
+The 1.x Electron + Next.js version is still in the repository (`npm run dev`, `npm run dist:mac`) as the reference the Rust port was checked against; `rust/` holds the port's decisions, map and parity scripts.

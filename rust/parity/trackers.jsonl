@@ -1,0 +1,28 @@
+{"path": "/api/rank-tracker"}
+{"path": "/api/rank-tracker/1"}
+{"path": "/api/rank-tracker/1?from=2026-01-01&to=2026-12-31"}
+{"path": "/api/rank-tracker/1/analysis?view=pages"}
+{"path": "/api/rank-tracker/1/analysis?view=competitors"}
+{"path": "/api/rank-tracker/1/analysis?view=competitors&depth=10&ignore=youtube.com,reddit.com"}
+{"path": "/api/rank-tracker/1/analysis?view=fluctuation"}
+{"path": "/api/rank-tracker/1/analysis?view=insights&window=3"}
+{"path": "/api/rank-tracker/1/analysis?view=nope"}
+{"path": "/api/rank-tracker/1/snapshots?snapshot=2"}
+{"path": "/api/rank-tracker/1/snapshots?keyword=1"}
+{"path": "/api/rank-tracker/999"}
+{"path": "/api/gmb-tracker"}
+{"path": "/api/gmb-tracker/1"}
+{"path": "/api/gmb-tracker/1?view=grid&snapshot=1&keyword=plumber"}
+{"path": "/api/gmb-tracker/1?view=competitors&snapshot=1"}
+{"path": "/api/gmb-tracker/1?view=competitors&snapshot=1&keyword=emergency%20plumber"}
+{"path": "/api/gmb-groups"}
+{"method": "POST", "path": "/api/gmb-tracker/search", "body": {"q": "https://www.google.com/maps/place/Joe's+Pizza/@40.7305,-74.0021,17z/data=!3m1"}}
+{"method": "POST", "path": "/api/gmb-tracker", "body": {"business_name": "", "lat": 1}}
+{"path": "/api/llm-tracker"}
+{"path": "/api/llm-tracker/1"}
+{"path": "/api/reviews"}
+{"path": "/api/reviews/1"}
+{"path": "/api/automations"}
+{"path": "/api/automations?runs=1"}
+{"method": "POST", "path": "/api/llm-tracker", "body": {"brands": []}}
+{"method": "POST", "path": "/api/rank-tracker", "body": {"name": "x"}}

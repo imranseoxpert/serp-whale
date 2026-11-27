@@ -4,11 +4,11 @@ import { Loader2, X } from "lucide-react";
 
 export function Page({ title, desc, actions, children }: { title: string; desc?: string; actions?: ReactNode; children: ReactNode }) {
   return (
-    <div>
-      <div className="flex items-start justify-between gap-4 mb-4">
+    <div className="animate-in">
+      <div className="flex items-start justify-between gap-4 mb-5">
         <div>
-          <h1 className="text-xl font-semibold">{title}</h1>
-          {desc && <p className="text-muted text-sm mt-0.5">{desc}</p>}
+          <h1 className="text-[22px] font-semibold tracking-tight">{title}</h1>
+          {desc && <p className="text-muted text-sm mt-1 max-w-3xl">{desc}</p>}
         </div>
         {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
       </div>
@@ -22,7 +22,7 @@ export function Card({ title, children, className = "", actions }: { title?: Rea
     <section className={`card ${className}`}>
       {(title || actions) && (
         <div className="flex items-center justify-between mb-3">
-          {title && <h2 className="font-semibold">{title}</h2>}
+          {title && <h2 className="font-semibold tracking-tight">{title}</h2>}
           {actions}
         </div>
       )}
@@ -34,9 +34,10 @@ export function Card({ title, children, className = "", actions }: { title?: Rea
 export function Stat({ label, value, sub, tone }: { label: string; value: ReactNode; sub?: ReactNode; tone?: "ok" | "warn" | "bad" }) {
   const color = tone === "ok" ? "text-ok" : tone === "warn" ? "text-warn" : tone === "bad" ? "text-bad" : "";
   return (
-    <div className="card py-3">
-      <div className="text-xs text-muted">{label}</div>
-      <div className={`text-2xl font-semibold mt-0.5 tabular-nums ${color}`}>{value}</div>
+    <div className="card py-3.5 relative overflow-hidden">
+      <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-brand/70 via-accent/40 to-transparent" />
+      <div className="text-[11px] font-medium uppercase tracking-wider text-muted">{label}</div>
+      <div className={`text-[26px] leading-tight font-semibold mt-1 tabular-nums tracking-tight ${color}`}>{value}</div>
       {sub && <div className="text-xs text-muted mt-0.5">{sub}</div>}
     </div>
   );

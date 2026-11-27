@@ -1,0 +1,3 @@
+{"path": "/api/bulk-analysis", "body": {"targets": "runnersworld.com\nhttps://www.rtings.com/running-shoes\nrunnersworld.com", "backlinks": true, "ranks": true, "referring_domains": true, "spam": true, "traffic": true, "location_code": 2840, "language_code": "en"}}
+{"path": "/api/check-mentions", "body": {"pairs": [{"url": "https://www.rust-lang.org/", "keyword": "Rust"}, {"url": "https://www.rust-lang.org/", "keyword": "memory"}, {"url": "https://example.com/", "keyword": "domain"}]}}
+{"path": "/api/nap-finder", "body": {"business": "Joe's Pizza", "address_line_1": "7 Carmine St", "city": "New York", "state": "NY", "postal_code": "10014", "phones": ["(212) 366-1182"], "terms": ["\"[business]\" \"[phone]\"", "\"[business]\" \"[city]\""]}}

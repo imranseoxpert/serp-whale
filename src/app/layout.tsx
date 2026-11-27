@@ -5,7 +5,7 @@ import { TopBar } from "@/components/TopBar";
 import { listWorkspaces, currentWorkspaceId } from "@/lib/workspace";
 import { getSetting } from "@/lib/settings";
 
-export const metadata: Metadata = { title: "SEO Forge", description: "Local-first SEO toolkit powered by DataForSEO" };
+export const metadata: Metadata = { title: "Serpsmith", description: "Local-first SEO toolkit powered by DataForSEO" };
 export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1,0 +1,2 @@
+{"path": "/api/content-struct", "body": {"keywords": "rust programming language", "top": 2, "exclude": "wikipedia.org", "location_code": 2840, "language_code": "en"}, "ignore": ["$.items[0].competitors[0].page.text", "$.items[0].competitors[1].page.text", "$.items[0].competitors[0].page.wordCount", "$.items[0].competitors[1].page.wordCount"]}
+{"path": "/api/metadata-optimizer", "body": {"urls": ["https://example.com/", "https://www.rust-lang.org/learn"], "keywords": {"https://example.com/": "example"}}}

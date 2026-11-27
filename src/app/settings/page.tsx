@@ -145,7 +145,7 @@ export default function SettingsPage() {
       )}
       {tab === "access" && (
         <Card title="Remote access">
-          <p className="text-sm text-muted mb-2">SEO Forge is already a web app. To use it from other devices, run it on a machine reachable by them (or expose it with a tunnel such as Cloudflare Tunnel / Tailscale) and set an app password so only you and your team can open it. Team members sign in with their personal tokens from the Team page.</p>
+          <p className="text-sm text-muted mb-2">Serpsmith is already a web app. To use it from other devices, run it on a machine reachable by them (or expose it with a tunnel such as Cloudflare Tunnel / Tailscale) and set an app password so only you and your team can open it. Team members sign in with their personal tokens from the Team page.</p>
           <In s={s} set={set} k="app_password" label="App password (leave empty to disable login)" type="password" />
         </Card>
       )}

@@ -1,0 +1,13 @@
+{"path": "/api/keyword-lists"}
+{"method": "POST", "path": "/api/serp-uule", "body": {"keyword": "plumber", "location_code": 2840, "language_code": "en"}}
+{"method": "POST", "path": "/api/serp-uule", "body": {"keyword": "plumber", "location_code": 999, "location_name": "Dhaka,Bangladesh", "language_code": "bn"}}
+{"method": "POST", "path": "/api/serp", "body": {"keyword": "best running shoes", "location_code": 2840, "language_code": "en", "depth": 10}}
+{"method": "POST", "path": "/api/serp-similarity", "body": {"a": "best running shoes", "b": "top running shoes", "location_code": 2840, "language_code": "en", "top": 10}}
+{"method": "POST", "path": "/api/keyword-explorer", "body": {"seed": "running shoes", "mode": "suggestions", "location_code": 2840, "language_code": "en", "limit": 20}}
+{"method": "POST", "path": "/api/keyword-explorer", "body": {"seed": "running shoes", "mode": "questions", "location_code": 2840, "language_code": "en", "limit": 20}}
+{"method": "POST", "path": "/api/keyword-explorer", "body": {"mode": "overview", "keywords": ["running shoes", "trail shoes"], "location_code": 2840, "language_code": "en"}}
+{"method": "POST", "path": "/api/keyword-explorer", "body": {"seed": "  "}}
+{"method": "POST", "path": "/api/keyword-lists", "body": {"name": ""}}
+{"method": "POST", "path": "/api/bulk-keyword-metrics", "body": {"keywords": ""}}
+{"method": "POST", "path": "/api/serp-clustering", "body": {"keywords": []}}
+{"method": "POST", "path": "/api/serp-similarity", "body": {"a": "x"}}

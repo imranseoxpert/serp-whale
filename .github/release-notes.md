@@ -1,3 +1,7 @@
+**2.1.1: Site Audit crawl options.** Choose how many pages to audit (type any number up to 100,000, or pick 100, 200, 500, 1,000, 5,000, 10,000, 15,000, 20,000 or 100,000) and what to crawl: the **Website** from its homepage, the **Robots.txt sitemap**, a **sitemap URL** you enter, or **URLs imported from a file** (.txt, .csv or a sitemap .xml, up to 20,000). Imported URLs are checked one by one without crawling, in seconds. Audits can include all subdomains.
+
+---
+
 **Serpsmith 2.1.0 adds four Ahrefs/Semrush-style tools**, all powered by your DataForSEO account:
 
 - **Site Audit** (Technical SEO): crawl up to 10,000 pages and get a health score plus errors, warnings and notices: broken links, 4xx/5xx pages, duplicate titles and descriptions, missing tags, redirect chains, slow and non-indexable pages, sitemap/robots/HTTPS checks. Click an issue to see the affected pages. Optional JavaScript rendering. About $0.045 per 100 pages.

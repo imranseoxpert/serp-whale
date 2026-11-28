@@ -4633,7 +4633,7 @@ dependencies = [
 
 [[package]]
 name = "serpsmith"
-version = "2.1.0"
+version = "2.1.1"
 dependencies = [
  "seo-forge-server",
  "tauri",

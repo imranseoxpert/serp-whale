@@ -54,23 +54,74 @@ fn target_of(input: &str) -> Result<(String, Option<String>)> {
     Ok((domain, start))
 }
 
+/// Imported URLs: every http(s) URL in the text (one per line, CSV, or an XML sitemap), deduplicated, in order.
+pub fn urls_of(text: &str, limit: usize) -> Vec<String> {
+    let re = regex::Regex::new(r#"https?://[^\s"'<>,;]+"#).expect("static regex");
+    let mut seen = std::collections::HashSet::new();
+    re.find_iter(text)
+        .map(|m| m.as_str().trim_end_matches(['.', ')', ']']).to_string())
+        .filter(|u| url::Url::parse(u).is_ok() && seen.insert(u.clone()))
+        .take(limit)
+        .collect()
+}
+
 async fn start_route(r: Req) -> ApiResult {
-    let (domain, start_url) = target_of(&r.b_nn("target", ""))?;
-    let max_pages = r.b_num("max_pages", 100.0).clamp(1.0, 10000.0) as i64;
+    let max_pages = r.b_num("max_pages", 100.0).clamp(1.0, MAX_PAGES as f64) as i64;
     let js = crate::util::truthy(r.b("js"));
+    let source = r
+        .b_str("source")
+        .filter(|s| matches!(*s, "robots" | "sitemap" | "urls"))
+        .unwrap_or("website");
+    let subdomains = crate::util::truthy(r.b("subdomains"));
+    let mut config =
+        json!({ "source": source, "max_pages": max_pages, "js": js, "subdomains": subdomains });
+    let domain = if source == "urls" {
+        let urls = urls_of(&r.b_nn("urls", ""), max_pages.min(MAX_LIST) as usize);
+        if urls.is_empty() {
+            return Err(anyhow!(
+                "No URLs found. Import a .txt, .csv or sitemap .xml file with one URL per line."
+            )
+            .into());
+        }
+        let (domain, _) = target_of(&urls[0])?;
+        config["max_pages"] = json!(urls.len());
+        config["urls"] = json!(urls);
+        domain
+    } else {
+        let (domain, start_url) = target_of(&r.b_nn("target", ""))?;
+        config["start_url"] = json!(start_url);
+        if source == "sitemap" {
+            let sm = r.b_nn("sitemap_url", "").trim().to_string();
+            if !(sm.starts_with("http://") || sm.starts_with("https://")) {
+                return Err(anyhow!(
+                    "Enter the full sitemap URL, for example https://{domain}/sitemap.xml"
+                )
+                .into());
+            }
+            config["sitemap_url"] = json!(sm);
+        }
+        domain
+    };
+    config["target"] = json!(domain);
     let name = r.b_or("name", &domain);
-    let config =
-        json!({ "target": domain, "start_url": start_url, "max_pages": max_pages, "js": js });
-    let id = reports::create(r.ws, TOOL, &name, &config, max_pages)?;
+    let total = config["max_pages"].as_i64().unwrap_or(max_pages);
+    let id = reports::create(r.ws, TOOL, &name, &config, total)?;
     reports::run_job(id, audit_job);
     ok(json!({ "id": id }))
 }
+
+/// Largest crawl DataForSEO is asked for, and largest imported URL list.
+pub const MAX_PAGES: i64 = 100_000;
+const MAX_LIST: i64 = 20_000;
 
 fn opts(ws: i64) -> Opts {
     Opts::tool(TOOL).ws(ws)
 }
 
 async fn audit_job(ctx: reports::JobCtx) -> Result<Value> {
+    if ctx.config["source"] == "urls" {
+        return list_job(ctx).await;
+    }
     let mut config = ctx.config.clone();
     let task_id = match config["task_id"].as_str() {
         Some(t) => t.to_string(),
@@ -82,6 +133,22 @@ async fn audit_job(ctx: reports::JobCtx) -> Result<Value> {
             });
             if let Some(s) = config["start_url"].as_str() {
                 task["start_url"] = json!(s);
+            }
+            if config["subdomains"] == json!(true) {
+                task["allow_subdomains"] = json!(true);
+            }
+            // Robots.txt sitemap: the site's own sitemap; custom: the URL given. Either way, only sitemap pages.
+            match config["source"].as_str() {
+                Some("robots") => {
+                    task["respect_sitemap"] = json!(true);
+                    task["crawl_sitemap_only"] = json!(true);
+                }
+                Some("sitemap") => {
+                    task["respect_sitemap"] = json!(true);
+                    task["crawl_sitemap_only"] = json!(true);
+                    task["custom_sitemap"] = config["sitemap_url"].clone();
+                }
+                _ => {}
             }
             let (_, cost, t) = dfs::results("/v3/on_page/task_post", task, &opts(ctx.ws)).await?;
             ctx.cost(cost);
@@ -178,7 +245,7 @@ async fn collect(ctx: &reports::JobCtx, id: &str) -> Result<()> {
         reports::add_items(ctx.id, "page", &rows)?;
         offset += n;
         let total = res["total_items_count"].as_u64().unwrap_or(0) as usize;
-        if n == 0 || offset >= total || offset >= 10000 {
+        if n == 0 || offset >= total || offset >= MAX_PAGES as usize {
             break;
         }
     }
@@ -242,6 +309,188 @@ async fn collect(ctx: &reports::JobCtx, id: &str) -> Result<()> {
     reports::add_items(ctx.id, "redirect", &rows)?;
     ctx.log("Pages, links, duplicates, redirects and non-indexable URLs collected.");
     Ok(())
+}
+
+/// Group URLs into Instant Pages requests: at most 20 tasks, and at most 5 with the same host, per request.
+pub fn batches(urls: &[String]) -> Vec<Vec<String>> {
+    let mut out: Vec<Vec<String>> = vec![];
+    for u in urls {
+        let host = url::Url::parse(u)
+            .ok()
+            .and_then(|x| x.host_str().map(str::to_string))
+            .unwrap_or_default();
+        let fits = |b: &Vec<String>| {
+            b.len() < 20
+                && b.iter()
+                    .filter(|x| {
+                        url::Url::parse(x)
+                            .ok()
+                            .and_then(|y| y.host_str().map(str::to_string))
+                            .unwrap_or_default()
+                            == host
+                    })
+                    .count()
+                    < 5
+        };
+        match out.iter_mut().find(|b| fits(b)) {
+            Some(b) => b.push(u.clone()),
+            None => out.push(vec![u.clone()]),
+        }
+    }
+    out
+}
+
+/// Import-URLs audit: each URL checked once with Instant Pages (no crawl), 8 requests at a time.
+/// Resumable: URLs already stored as page items are skipped.
+async fn list_job(ctx: reports::JobCtx) -> Result<Value> {
+    use futures::stream::{self, StreamExt};
+    let c = ctx.config.clone();
+    let urls: Vec<String> = arr(&c["urls"])
+        .iter()
+        .filter_map(|u| u.as_str().map(str::to_string))
+        .collect();
+    let done: std::collections::HashSet<String> = reports::get_items(ctx.id, Some("page"))?
+        .into_iter()
+        .filter_map(|p| p["_key"].as_str().map(str::to_string))
+        .collect();
+    let todo: Vec<String> = urls
+        .iter()
+        .filter(|u| !done.contains(*u))
+        .cloned()
+        .collect();
+    if done.is_empty() {
+        ctx.log(&format!("Checking {} imported URLs.", urls.len()));
+    }
+    let js = c["js"] == json!(true);
+    let mut checked = done.len() as i64;
+    let mut failed = 0;
+    let mut results = stream::iter(batches(&todo))
+        .map(|b| {
+            let tasks: Vec<Value> = b
+                .iter()
+                .map(|u| json!({ "url": u, "load_resources": true, "enable_javascript": js, "enable_browser_rendering": js }))
+                .collect();
+            let ws = ctx.ws;
+            async move { (b, dfs::call("/v3/on_page/instant_pages", Some(json!(tasks)), &opts(ws).no_throw()).await) }
+        })
+        .buffer_unordered(8);
+    while let Some((batch, res)) = results.next().await {
+        if ctx.cancelled() {
+            break;
+        }
+        let r = match res {
+            Ok(r) => r,
+            Err(e) => {
+                failed += batch.len();
+                ctx.log(&format!("{} URLs failed: {e}", batch.len()));
+                continue;
+            }
+        };
+        ctx.cost(r["cost"].as_f64().unwrap_or(0.0));
+        let mut rows: Vec<(Option<String>, Value)> = vec![];
+        for (i, t) in arr(&r["tasks"]).iter().enumerate() {
+            let asked = batch.get(i).cloned().unwrap_or_default();
+            let page = &t["result"][0]["items"][0];
+            if page.is_object() {
+                rows.push((Some(asked), page_row(page)));
+            } else {
+                failed += 1;
+                ctx.log(&format!(
+                    "{asked}: {}",
+                    t["status_message"].as_str().unwrap_or("no data")
+                ));
+            }
+        }
+        checked += rows.len() as i64;
+        reports::add_items(ctx.id, "page", &rows)?;
+        ctx.progress(checked, Some(urls.len() as i64));
+    }
+    drop(results);
+    let pages: Vec<Value> = reports::get_items(ctx.id, Some("page"))?;
+    // Duplicate titles and descriptions across the imported pages.
+    reports::delete_items(ctx.id, Some("dup_title"))?;
+    reports::delete_items(ctx.id, Some("dup_desc"))?;
+    let mut dup_pages: std::collections::HashMap<&str, std::collections::HashSet<String>> =
+        Default::default();
+    for (kind, field, key) in [
+        ("dup_title", "title", "duplicate_title"),
+        ("dup_desc", "description", "duplicate_description"),
+    ] {
+        let mut groups: std::collections::BTreeMap<String, Vec<Value>> = Default::default();
+        for p in &pages {
+            if let Some(v) = p[field].as_str().filter(|v| !v.trim().is_empty()) {
+                groups
+                    .entry(v.trim().to_string())
+                    .or_default()
+                    .push(p["url"].clone());
+            }
+        }
+        let rows: Vec<(Option<String>, Value)> = groups
+            .into_iter()
+            .filter(|(_, u)| u.len() > 1)
+            .map(|(v, u)| {
+                for x in &u {
+                    dup_pages
+                        .entry(key)
+                        .or_default()
+                        .insert(x.as_str().unwrap_or("").to_string());
+                }
+                (None, json!({ "value": v, "count": u.len(), "urls": u }))
+            })
+            .collect();
+        reports::add_items(ctx.id, kind, &rows)?;
+    }
+    // A summary in the On-Page shape, so the same issue catalog and report view apply.
+    let mut checks = serde_json::Map::new();
+    let mut flags: std::collections::HashMap<&str, i64> = Default::default();
+    for p in &pages {
+        for k in arr(&p["issues"]).iter().filter_map(|k| k.as_str()) {
+            if ISSUES
+                .iter()
+                .any(|(key, _, _, src)| *key == k && *src == "checks")
+            {
+                *checks.entry(k.to_string()).or_insert(json!(0)) =
+                    json!(checks.get(k).and_then(|v| v.as_i64()).unwrap_or(0) + 1);
+            } else {
+                *flags
+                    .entry(match k {
+                        "broken_links" => "broken_links",
+                        "broken_resources" => "broken_resources",
+                        "duplicate_content" => "duplicate_content",
+                        _ => "",
+                    })
+                    .or_default() += 1;
+            }
+        }
+    }
+    let scores: Vec<f64> = pages.iter().filter_map(|p| p["score"].as_f64()).collect();
+    let avg = if scores.is_empty() {
+        Value::Null
+    } else {
+        json!((scores.iter().sum::<f64>() / scores.len() as f64 * 100.0).round() / 100.0)
+    };
+    let res = json!({
+        "crawl_progress": "finished",
+        "crawl_status": { "pages_crawled": pages.len(), "max_crawl_pages": urls.len(), "pages_in_queue": 0 },
+        "domain_info": { "name": c["target"], "checks": {} },
+        "page_metrics": {
+            "onpage_score": avg, "checks": checks,
+            "duplicate_title": dup_pages.get("duplicate_title").map_or(0, |s| s.len()),
+            "duplicate_description": dup_pages.get("duplicate_description").map_or(0, |s| s.len()),
+            "broken_links": flags.get("broken_links").copied().unwrap_or(0),
+            "broken_resources": flags.get("broken_resources").copied().unwrap_or(0),
+            "duplicate_content": flags.get("duplicate_content").copied().unwrap_or(0),
+        },
+    });
+    let mut summary = summary_of(&res, "");
+    summary["failed"] = json!(failed);
+    ctx.log(&format!(
+        "Checked {} of {} URLs ({failed} without data).",
+        pages.len(),
+        urls.len()
+    ));
+    reports::update(ctx.id, &[("summary", summary.clone())])?;
+    Ok(summary)
 }
 
 /// (key, label, severity, source): `checks` = page check counted in summary.page_metrics.checks,
@@ -562,6 +811,31 @@ mod tests {
             )
         );
         assert!(target_of("  ").is_err());
+    }
+
+    #[test]
+    fn imported_urls() {
+        let text = "url\nhttps://a.com/x\nhttps://a.com/x\n<loc>https://a.com/y</loc>, http://b.com/z\nnot a url";
+        assert_eq!(
+            urls_of(text, 10),
+            ["https://a.com/x", "https://a.com/y", "http://b.com/z"]
+        );
+        assert_eq!(urls_of(text, 1).len(), 1);
+    }
+
+    #[test]
+    fn instant_pages_batches() {
+        let urls: Vec<String> = (0..12)
+            .map(|i| format!("https://a.com/{i}"))
+            .chain((0..3).map(|i| format!("https://b.com/{i}")))
+            .collect();
+        let b = batches(&urls);
+        assert!(b.iter().all(|x| x.len() <= 20));
+        assert_eq!(b.iter().map(|x| x.len()).sum::<usize>(), 15);
+        // no request holds more than 5 URLs of one host
+        for x in &b {
+            assert!(x.iter().filter(|u| u.contains("a.com")).count() <= 5);
+        }
     }
 
     #[test]

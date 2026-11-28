@@ -44,15 +44,19 @@ export default function AuditDetail({ params }: { params: Promise<{ id: string }
   const issues = s.issues ?? [];
   const label = (key: string) => issues.find((i) => i.key === key)?.label ?? key;
   const open = (i: Issue) => { if (i.site) return; const t = TAB_OF[i.key] ?? "pages"; setIssue(t === "pages" ? i.key : null); setTab(t); };
+  const cfg = data.config as Record<string, unknown>;
+  const listMode = cfg.source === "urls";
+  const SOURCE_LABEL: Record<string, string> = { website: "website crawl", robots: "robots.txt sitemap", sitemap: "custom sitemap", urls: "imported URLs" };
+  const crawlOnly = "Only available for crawls (Website or sitemap), not for imported URL lists.";
   const dups = [...(k?.dup_title ?? []).map((d) => ({ ...d, kind: "Title" })), ...(k?.dup_desc ?? []).map((d) => ({ ...d, kind: "Description" }))];
   return (
-    <Page title={data.name} desc={`Site audit of ${String((data.config as Record<string, unknown>).target ?? "")}`}>
+    <Page title={data.name} desc={`Site audit of ${String(cfg.target ?? "")} · ${SOURCE_LABEL[String(cfg.source ?? "website")] ?? "website crawl"}${cfg.subdomains && !listMode ? " · including subdomains" : ""}${cfg.sitemap_url ? ` · ${String(cfg.sitemap_url)}` : ""}`}>
       <ReportHeader r={data} onCancel={() => api(`/api/reports/${id}`, { method: "PATCH", body: { cancel: true } })} />
       <div className="grid lg:grid-cols-[auto_1fr] gap-4 mb-4">
         <Card className="flex items-center gap-5">
           <Score value={s.score} />
           <div className="text-sm space-y-1">
-            <div><span className="text-muted">Pages crawled</span> <b className="tabular-nums">{fmt(crawled)}</b>{running && s.crawl_status?.pages_in_queue ? <span className="text-muted"> · {fmt(s.crawl_status.pages_in_queue)} queued</span> : null}</div>
+            <div><span className="text-muted">{listMode ? "URLs checked" : "Pages crawled"}</span> <b className="tabular-nums">{fmt(crawled)}</b>{running && s.crawl_status?.pages_in_queue ? <span className="text-muted"> · {fmt(s.crawl_status.pages_in_queue)} queued</span> : null}</div>
             {s.domain?.cms && <div><span className="text-muted">CMS</span> {s.domain.cms}</div>}
             {s.domain?.server && <div><span className="text-muted">Server</span> {s.domain.server}</div>}
             {s.domain?.status && s.domain.status !== "no_errors" && <div className="text-bad">Crawler: {s.domain.status.replaceAll("_", " ")}</div>}
@@ -106,7 +110,7 @@ export default function AuditDetail({ params }: { params: Promise<{ id: string }
           { key: "issues", label: "Issues", numeric: true, sortValue: (r) => r.issues?.length ?? 0, render: (r) => <span title={(r.issues ?? []).map(label).join("\n")}>{r.issues?.length ?? 0}</span>, csv: (r) => (r.issues ?? []).join("|") },
         ]} />}
       </Card>}
-      {tab === "broken" && <Card>{!k?.broken_link?.length ? <Empty>No broken links found.</Empty> : <DataTable rows={k.broken_link} csvName={`${data.name}-broken-links.csv`} columns={[
+      {tab === "broken" && <Card>{!k?.broken_link?.length ? <Empty>{listMode ? crawlOnly : "No broken links found."}</Empty> : <DataTable rows={k.broken_link} csvName={`${data.name}-broken-links.csv`} columns={[
         { key: "from", label: "Found on", render: (r) => link(r.from) }, { key: "to", label: "Broken URL", render: (r) => link(r.to) },
         { key: "status", label: "Status", numeric: true, render: (r) => <span className="text-bad">{r.status}</span> }, { key: "type", label: "Type" },
         { key: "anchor", label: "Anchor", render: (r) => <span className="text-xs">{r.anchor ?? "–"}</span> },
@@ -115,11 +119,11 @@ export default function AuditDetail({ params }: { params: Promise<{ id: string }
         { key: "kind", label: "Tag" }, { key: "value", label: "Duplicated text", render: (r) => <span className="text-xs">{r.value}</span> },
         { key: "count", label: "Pages", numeric: true }, { key: "urls", label: "URLs", render: (r) => <div className="space-y-0.5">{r.urls.slice(0, 5).map((u) => <div key={u}>{link(u)}</div>)}{r.urls.length > 5 && <div className="text-xs text-muted">+{r.urls.length - 5} more</div>}</div>, csv: (r) => r.urls.join("|") },
       ]} />}</Card>}
-      {tab === "redirects" && <Card>{!k?.redirect?.length ? <Empty>No redirect chains.</Empty> : <DataTable rows={k.redirect} csvName={`${data.name}-redirects.csv`} columns={[
+      {tab === "redirects" && <Card>{!k?.redirect?.length ? <Empty>{listMode ? crawlOnly : "No redirect chains."}</Empty> : <DataTable rows={k.redirect} csvName={`${data.name}-redirects.csv`} columns={[
         { key: "loop", label: "Type", render: (r) => r.loop ? <Badge tone="bad">loop</Badge> : <Badge tone="warn">chain</Badge> },
         { key: "hops", label: "Chain", sortValue: (r) => r.hops.length, render: (r) => <div className="text-xs space-y-0.5">{r.hops.map((h, i) => <div key={i}><span className="text-muted">{h.status}</span> {h.from} → {h.to}</div>)}</div>, csv: (r) => r.hops.map((h) => `${h.from} -> ${h.to} (${h.status})`).join(" | ") },
       ]} />}</Card>}
-      {tab === "noindex" && <Card>{!k?.non_indexable?.length ? <Empty>Every crawled page can be indexed.</Empty> : <DataTable rows={k.non_indexable} csvName={`${data.name}-non-indexable.csv`} columns={[
+      {tab === "noindex" && <Card>{!k?.non_indexable?.length ? <Empty>{listMode ? crawlOnly : "Every crawled page can be indexed."}</Empty> : <DataTable rows={k.non_indexable} csvName={`${data.name}-non-indexable.csv`} columns={[
         { key: "url", label: "URL", render: (r) => link(r.url) }, { key: "reason", label: "Reason", render: (r) => String(r.reason ?? "").replaceAll("_", " ") },
       ]} />}</Card>}
     </Page>

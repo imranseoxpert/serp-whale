@@ -125,3 +125,10 @@ Decision: Four tools, Rust server only (the Next.js reference backend does not g
   and broken backlinks; the UI groups broken links into pages to reclaim and builds the disavow file in the browser.
 Consequences: New DataForSEO spend per use: site audit ~$0.00045/page (≈$0.006 with JavaScript rendering), content
 search ~$0.08, SERP history ~$0.001, backlink audit ~$0.10–0.20. All costs land in the existing cost log.
+Addendum (2.1.1, user: "users can select how many URLs they want to crawl … also crawl which - website or sitemap.xml or
+robots.txt sitemap, import urls from file"): Limit per audit is free input (1–100,000) with suggested values; sources are
+Website (crawl from the homepage), Robots.txt sitemap (`respect_sitemap` + `crawl_sitemap_only`), Enter sitemap URL (plus
+`custom_sitemap`) and Import URLs from file. Imported lists (.txt/.csv/.xml, up to 20,000 URLs) are not crawled: each URL
+is checked once with live Instant Pages (≤20 tasks and ≤5 per host per request, 8 requests in parallel, resumable), and
+duplicates and the summary are computed locally, so broken-link, redirect and non-indexable lists are crawl-only.
+"Include all subdomains" maps to `allow_subdomains`.

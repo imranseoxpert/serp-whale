@@ -4423,6 +4423,7 @@ dependencies = [
  "hmac",
  "jsonwebtoken",
  "lettre",
+ "open",
  "percent-encoding",
  "quick-xml",
  "rand",
@@ -4632,8 +4633,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "serpsmith"
-version = "2.1.1"
+name = "serpwhale"
+version = "2.2.0"
 dependencies = [
  "seo-forge-server",
  "tauri",

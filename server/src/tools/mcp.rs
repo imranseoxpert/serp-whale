@@ -102,7 +102,7 @@ fn defs() -> Vec<(&'static str, &'static str, Value)> {
         ),
         (
             "list_gsc_properties",
-            "Search Console properties connected in Serpsmith.",
+            "Search Console properties connected in SERP Whale.",
             obj(json!({}), &[]),
         ),
         (
@@ -170,7 +170,7 @@ fn defs() -> Vec<(&'static str, &'static str, Value)> {
         ),
         (
             "whats_new",
-            "What Serpsmith can do and how data flows.",
+            "What SERP Whale can do and how data flows.",
             obj(json!({}), &[]),
         ),
     ]
@@ -464,7 +464,7 @@ async fn info() -> Response {
         .iter()
         .map(|(n, d, _)| json!({ "name": n, "description": d }))
         .collect();
-    Json(json!({ "name": "serpsmith", "version": "1.0.0", "transport": "streamable-http", "tools": tools })).into_response()
+    Json(json!({ "name": "serpwhale", "version": "1.0.0", "transport": "streamable-http", "tools": tools })).into_response()
 }
 
 async fn rpc(headers: HeaderMap, body: Bytes) -> Response {
@@ -485,7 +485,7 @@ async fn rpc(headers: HeaderMap, body: Bytes) -> Response {
     let method = str_or(&msg["method"], "undefined");
     match method.as_str() {
         "initialize" => reply(
-            json!({ "protocolVersion": "2025-03-26", "capabilities": { "tools": {} }, "serverInfo": { "name": "serpsmith", "version": "1.0.0" } }),
+            json!({ "protocolVersion": "2025-03-26", "capabilities": { "tools": {} }, "serverInfo": { "name": "serpwhale", "version": "1.0.0" } }),
         ),
         "notifications/initialized" | "ping" => reply(json!({})),
         "tools/list" => reply(

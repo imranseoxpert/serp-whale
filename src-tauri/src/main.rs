@@ -1,5 +1,5 @@
-// Serpsmith desktop app (ADR-001): one binary. Starts the Rust server (UI embedded) on a free local port,
-// keeps data in <data_dir>/Serpsmith/data (ADR-007, ADR-013), and opens the window on it.
+// SERP Whale desktop app (ADR-001): one binary. Starts the Rust server (UI embedded) on a free local port,
+// keeps data in <data_dir>/SERP Whale/data (ADR-007, ADR-013, ADR-016), and opens the window on it.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
@@ -30,10 +30,14 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let root = app.path().data_dir()?;
-            let data_dir = root.join("Serpsmith").join("data");
-            // ADR-013: the first launch after the rename copies the old "SEO Forge" data across (the original stays).
-            let legacy = root.join("SEO Forge").join("data");
-            if !data_dir.exists() && legacy.join("seo-forge.sqlite").exists() {
+            let data_dir = root.join("SERP Whale").join("data");
+            // ADR-013/016: the first launch after a rename copies the newest earlier data folder across (it stays).
+            if !data_dir.exists()
+                && let Some(legacy) = ["Serpsmith", "SEO Forge"]
+                    .iter()
+                    .map(|n| root.join(n).join("data"))
+                    .find(|d| d.join("seo-forge.sqlite").exists())
+            {
                 copy_dir(&legacy, &data_dir)?;
             }
             let cfg = seo_forge_server::Config {
@@ -41,6 +45,7 @@ fn main() {
                 static_dir: None,
                 original: None,
                 embedded_ui: true,
+                desktop: true,
             };
             let addr = tauri::async_runtime::block_on(seo_forge_server::start(
                 cfg,
@@ -48,9 +53,10 @@ fn main() {
             ))?;
             let base = format!("http://{addr}");
             let handle = app.handle().clone();
+            let popup = app.handle().clone();
             let origin = base.clone();
             WebviewWindowBuilder::new(app, "main", WebviewUrl::External(base.parse()?))
-                .title("Serpsmith")
+                .title("SERP Whale")
                 .inner_size(1440.0, 920.0)
                 .min_inner_size(1024.0, 640.0)
                 .on_navigation(move |url| {
@@ -61,9 +67,17 @@ fn main() {
                     let _ = handle.opener().open_url(url.as_str(), None::<&str>);
                     false
                 })
+                // Links with target="_blank" (every result URL in the tools) ask for a new window, which the
+                // webview drops on its own: open them in the system browser instead.
+                .on_new_window(move |url, _features| {
+                    if matches!(url.scheme(), "http" | "https" | "mailto") {
+                        let _ = popup.opener().open_url(url.as_str(), None::<&str>);
+                    }
+                    tauri::webview::NewWindowResponse::Deny
+                })
                 .build()?;
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("error while running Serpsmith");
+        .expect("error while running SERP Whale");
 }

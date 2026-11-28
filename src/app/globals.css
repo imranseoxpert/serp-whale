@@ -3,7 +3,7 @@
 @source "../";
 
 /* ------------------------------------------------------------------------------------------------
-   Serpsmith design tokens (ADR-003). Semantic colors live in CSS variables so light and dark themes
+   SERP Whale design tokens (ADR-003). Semantic colors live in CSS variables so light and dark themes
    swap at runtime; Tailwind utilities (bg-panel, text-muted, border-line, …) read them via @theme.
    Dark mode also remaps the gray scale and soft tints, so every existing page adapts without edits.
    ------------------------------------------------------------------------------------------------ */

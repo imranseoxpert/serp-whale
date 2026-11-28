@@ -119,6 +119,32 @@ function App() {
   );
 }
 
+/**
+ * Desktop app only: the app window cannot show other sites or new tabs, so a click on an external link (or any
+ * target="_blank" link) asks the local server to open it in the default browser (`/api/open-url`).
+ */
+function routeLinksToBrowser() {
+  const handler = (e: MouseEvent) => {
+    if (e.type === "auxclick" && e.button !== 1) return;
+    const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+    if (!a) return;
+    const url = new URL(a.href, window.location.href);
+    if (!/^(https?|mailto):$/.test(url.protocol)) return;
+    if (url.origin === window.location.origin && a.target !== "_blank") return;
+    e.preventDefault();
+    e.stopPropagation();
+    fetch("/api/open-url", { method: "POST", headers: { "content-type": "application/json", "x-serpwhale-open": "1" }, body: JSON.stringify({ url: url.href }) }).catch(() => {});
+  };
+  document.addEventListener("click", handler, true);
+  document.addEventListener("auxclick", handler, true);
+}
+fetch("/api/app-info")
+  .then((r) => r.json())
+  .then((info: { desktop?: boolean }) => {
+    if (info?.desktop) routeLinksToBrowser();
+  })
+  .catch(() => {});
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>

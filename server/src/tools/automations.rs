@@ -253,7 +253,7 @@ async fn run_action(a: &Value, mut payload: Value, cfg: &Value) -> Result<String
             let subject = render(
                 a["subject"]
                     .as_str()
-                    .unwrap_or("[Serpsmith] {{name}}{{businessName}} finished"),
+                    .unwrap_or("[SERP Whale] {{name}}{{businessName}} finished"),
                 &payload,
             );
             let text = render(
@@ -303,7 +303,7 @@ async fn run_action(a: &Value, mut payload: Value, cfg: &Value) -> Result<String
             };
             let html = format!(
                 "<!doctype html><html><head><meta charset=\"utf-8\"><title>{title}</title><style>body{{font-family:system-ui;padding:32px}}table{{border-collapse:collapse;width:100%;font-size:13px}}td,th{{border-bottom:1px solid #ddd;padding:4px;text-align:left}}</style></head><body><h1>{} · {heading}</h1><p>{}</p><p>Average position {} · Visibility {}</p>{table}</body></html>",
-                settings::get("brand_name", "Serpsmith"),
+                settings::get("brand_name", "SERP Whale"),
                 str_or(&payload["at"], "undefined"),
                 str_or(or(&payload["avgPosition"], &payload["arp"]), ""),
                 str_or(or(&payload["visibility"], &payload["solv"]), ""),

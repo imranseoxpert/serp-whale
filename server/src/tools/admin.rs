@@ -455,7 +455,7 @@ async fn share_get(Path(token): Path<String>, r: Req) -> ApiResult {
     } else {
         s["logo"].clone()
     };
-    let brand = json!({ "name": settings::get("brand_name", "Serpsmith"), "logo": logo });
+    let brand = json!({ "name": settings::get("brand_name", "SERP Whale"), "logo": logo });
     let oid = s["owner_id"].as_i64().unwrap_or(0);
     let title = |fallback: &Value| or(&s["title"], fallback).clone();
     let kind = str_or(&s["owner_type"], "");

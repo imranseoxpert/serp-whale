@@ -35,7 +35,7 @@ pub fn http() -> &'static reqwest::Client {
     static C: OnceLock<reqwest::Client> = OnceLock::new();
     C.get_or_init(|| {
         reqwest::Client::builder()
-            .user_agent("Serpsmith/2.0")
+            .user_agent("SERPWhale/2.0")
             .connect_timeout(Duration::from_secs(30))
             .build()
             // INFALLIBLE: a builder with only these options cannot fail.

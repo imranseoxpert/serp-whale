@@ -27,6 +27,8 @@ pub fn router() -> Router {
                 .delete(ws_delete),
         )
         .route("/api/workspaces/move", post(ws_move))
+        .route("/api/app-info", get(app_info))
+        .route("/api/open-url", post(open_url))
         .route("/api/settings", get(settings_get).post(settings_post))
         .route("/api/settings/test", post(settings_test))
         .route("/api/settings/defaults", get(settings_defaults))
@@ -241,6 +243,45 @@ async fn languages(r: Req) -> ApiResult {
     let engine = r.q_or("engine", "google").to_string();
     dfs::ensure_locations(&engine).await?;
     ok(json!(dfs::list_languages(&engine)?))
+}
+
+/* desktop links */
+
+/// Whether this server runs inside the desktop app (the UI then routes external links to `/api/open-url`).
+async fn app_info(_r: Req) -> ApiResult {
+    ok(json!({ "desktop": crate::DESKTOP.load(std::sync::atomic::Ordering::Relaxed) }))
+}
+
+/// Which URLs `/api/open-url` hands to the system browser.
+pub fn openable(url: &str) -> bool {
+    url::Url::parse(url).is_ok_and(|u| matches!(u.scheme(), "http" | "https" | "mailto"))
+}
+
+/// Open a link in the user's default browser. Desktop app only; the custom header makes browsers send a CORS
+/// preflight, which this server never approves, so other websites cannot call it.
+async fn open_url(r: Req) -> ApiResult {
+    if !crate::DESKTOP.load(std::sync::atomic::Ordering::Relaxed) {
+        return Err(crate::api::ApiError::new(
+            400,
+            "Opening links is only available in the desktop app",
+        ));
+    }
+    if r.headers
+        .get("x-serpwhale-open")
+        .and_then(|v| v.to_str().ok())
+        != Some("1")
+    {
+        return Err(crate::api::ApiError::new(
+            403,
+            "Missing x-serpwhale-open header",
+        ));
+    }
+    let url = r.b_nn("url", "");
+    if !openable(&url) {
+        return Err(anyhow!("Only http, https and mailto links can be opened").into());
+    }
+    open::that_detached(&url).map_err(|e| anyhow!("Could not open the browser: {e}"))?;
+    ok(json!({ "opened": true }))
 }
 
 /* reports */
@@ -462,4 +503,18 @@ async fn annotations_delete(r: Req) -> ApiResult {
         params![r.q_num("id", f64::NAN)],
     )?;
     ok(json!({ "ok": true }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::openable;
+
+    #[test]
+    fn only_web_links_open() {
+        assert!(openable("https://oudhshop.co.uk/products/x?a=1"));
+        assert!(openable("mailto:hi@example.com"));
+        assert!(!openable("file:///etc/passwd"));
+        assert!(!openable("javascript:alert(1)"));
+        assert!(!openable("/relative"));
+    }
 }

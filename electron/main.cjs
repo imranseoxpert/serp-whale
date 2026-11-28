@@ -1,4 +1,4 @@
-// Serpsmith desktop shell: starts the bundled Next.js server and shows it in a window.
+// SERP Whale desktop shell: starts the bundled Next.js server and shows it in a window.
 const { app, BrowserWindow, shell, dialog, Menu } = require("electron");
 const path = require("node:path");
 const net = require("node:net");
@@ -46,7 +46,7 @@ async function startServer() {
 function createWindow() {
   win = new BrowserWindow({
     width: 1440, height: 920, minWidth: 1024, minHeight: 640,
-    title: "Serpsmith", backgroundColor: "#f6f7f9", show: false,
+    title: "SERP Whale", backgroundColor: "#f6f7f9", show: false,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   win.once("ready-to-show", () => win.show());
@@ -79,7 +79,7 @@ else {
   app.whenReady().then(async () => {
     buildMenu();
     try { await startServer(); createWindow(); }
-    catch (e) { dialog.showErrorBox("Serpsmith could not start", String(e && e.stack || e)); app.quit(); }
+    catch (e) { dialog.showErrorBox("SERP Whale could not start", String(e && e.stack || e)); app.quit(); }
   });
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0 && serverUrl) createWindow(); });
   app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });

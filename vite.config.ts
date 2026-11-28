@@ -1,4 +1,4 @@
-// Vite build of the Serpsmith UI (ADR-002). Pages stay in src/app; ui/ holds the SPA entry and Next.js shims.
+// Vite build of the SERP Whale UI (ADR-002). Pages stay in src/app; ui/ holds the SPA entry and Next.js shims.
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";

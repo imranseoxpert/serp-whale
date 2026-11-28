@@ -1,4 +1,4 @@
-# Serpsmith
+# SERP Whale
 
 A local-first SEO toolkit modeled on SEO Utils (seoutils.app), formerly called SEO Forge. It runs on your machine as a small Rust app (Tauri desktop shell, axum server, React UI), stores everything in a local SQLite file, and uses **your own DataForSEO account** for SERP, keyword, backlink, traffic, Maps, reviews and AI-search data. Every DataForSEO call is logged with its cost, cached when possible, and queued tasks are tracked so paid results are never lost.
 
@@ -8,8 +8,8 @@ Download the installer for your computer from the latest [GitHub release](../../
 
 ```bash
 npm install
-npm run tauri build -- --bundles dmg    # Mac: target/release/bundle/dmg/Serpsmith_<version>_<arch>.dmg
-npm run tauri build -- --bundles nsis   # Windows: target/release/bundle/nsis/Serpsmith_<version>_x64-setup.exe
+npm run tauri build -- --bundles dmg    # Mac: target/release/bundle/dmg/SERP Whale_<version>_<arch>.dmg
+npm run tauri build -- --bundles nsis   # Windows: target/release/bundle/nsis/SERP Whale_<version>_x64-setup.exe
 ```
 
 Building needs Node 22 and Rust (rustup.rs). For development, run the server and the UI separately:
@@ -49,10 +49,10 @@ Free tools work without DataForSEO: Bulk Autocomplete, Sitemap Extractor, Bulk C
 
 ## Desktop app (Mac & Windows)
 
-The desktop app is a single Rust binary: it starts the server on a free local port, with the UI built in, and opens a native window (WebKit on Mac, WebView2 on Windows). It keeps its database in your user data folder: `~/Library/Application Support/Serpsmith/data` on Mac, `%APPDATA%\Serpsmith\data` on Windows. On first launch it copies the data of an earlier SEO Forge install from the `SEO Forge` folder next to it; the old folder is left as it was. Links to other sites open in your browser.
+The desktop app is a single Rust binary: it starts the server on a free local port, with the UI built in, and opens a native window (WebKit on Mac, WebView2 on Windows). It keeps its database in your user data folder: `~/Library/Application Support/SERP Whale/data` on Mac, `%APPDATA%\SERP Whale\data` on Windows. On first launch it copies the data of an earlier SEO Forge install from the `SEO Forge` folder next to it; the old folder is left as it was. Links to other sites open in your browser.
 
 Pushing a tag such as `v2.0.0` runs `.github/workflows/desktop.yml`, which builds the Mac (Apple Silicon and Intel) and Windows installers on GitHub's runners and attaches them to that tag's GitHub release, with `.github/release-notes.md` as the notes. You can also run it by hand from the Actions tab (Desktop builds → Run workflow); the installers then appear as downloadable artifacts.
 
-The builds are not code-signed. On Mac, right-click the app and choose **Open** the first time (or run `xattr -dr com.apple.quarantine "/Applications/Serpsmith.app"`). On Windows, choose **More info → Run anyway** in SmartScreen.
+The builds are not code-signed. On Mac, right-click the app and choose **Open** the first time (or run `xattr -dr com.apple.quarantine "/Applications/SERP Whale.app"`). On Windows, choose **More info → Run anyway** in SmartScreen.
 
 The 1.x Electron + Next.js version is still in the repository (`npm run dev`, `npm run dist:mac`) as the reference the Rust port was checked against; `rust/` holds the port's decisions, map and parity scripts.

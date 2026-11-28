@@ -132,3 +132,17 @@ Website (crawl from the homepage), Robots.txt sitemap (`respect_sitemap` + `craw
 is checked once with live Instant Pages (≤20 tasks and ≤5 per host per request, 8 requests in parallel, resumable), and
 duplicates and the summary are computed locally, so broken-link, redirect and non-indexable lists are crawl-only.
 "Include all subdomains" maps to `allow_subdomains`.
+
+## ADR-016: The app is renamed SERP Whale
+Status: accepted (2026-11-28, user: "rename the tool SERP Whale, because SERPsmith is already taken over in 2025")
+Decision: Same rules as ADR-013. User-visible name SERP Whale; bundle id `app.serpwhale.desktop`; executable and MCP
+server name `serpwhale`; user agents `SERPWhale/…`; installers `SERP-Whale_<version>_<arch>` (spaces replaced in CI).
+Desktop data folder `<data_dir>/SERP Whale/data`, copied on first launch from `Serpsmith/data`, else `SEO Forge/data`
+(the source is kept). Internal names (database file, backup salt/prefix, `SEO_FORGE_*`, crate `seo-forge-server`,
+repository) are unchanged.
+Also in 2.2.0: external and target="_blank" links open in the system browser. Tauri's `on_new_window` alone did not
+work for the user, so the UI (desktop only, via `/api/app-info`) catches those clicks and POSTs them to `/api/open-url`,
+which calls `open::that_detached` (http/https/mailto only; needs header `x-serpwhale-open: 1`, which cross-origin pages
+cannot send because the server never answers CORS preflights). Headless test mode: `SEO_FORGE_DESKTOP=1`.
+Site Audit shows results while crawling (pages fetched in fetch_time order each poll, other lists every minute, full
+refresh at the end), character counts for titles/descriptions/H1 plus description-length checks, clickable totals.

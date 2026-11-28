@@ -1,4 +1,4 @@
-//! Serpsmith server: the Rust port of the Next.js API (see rust/MAP.md).
+//! SERP Whale server: the Rust port of the Next.js API (see rust/MAP.md).
 //!
 //! Front door (ADR-001): ported routes answer here. Everything else goes to the original Next.js
 //! server when `original` is set (porting phase), or to the static UI otherwise (Tauri app).
@@ -44,7 +44,12 @@ pub struct Config {
     pub original: Option<String>,
     /// Serve the UI baked into the binary (feature `embed-ui`) instead of `static_dir`.
     pub embedded_ui: bool,
+    /// Running inside the desktop app on the user's own machine: `/api/open-url` may open their browser.
+    pub desktop: bool,
 }
+
+/// Set once at start from `Config::desktop`.
+pub static DESKTOP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 #[cfg(feature = "embed-ui")]
 #[derive(rust_embed::RustEmbed)]
@@ -200,6 +205,7 @@ async fn proxy(orig: &str, req: Request) -> Response {
 /// Returns the bound address; the server runs on the current tokio runtime.
 pub async fn start(cfg: Config, addr: SocketAddr) -> anyhow::Result<SocketAddr> {
     db::init(&cfg.data_dir)?;
+    DESKTOP.store(cfg.desktop, std::sync::atomic::Ordering::Relaxed);
     tools::init();
     // While the original runs beside us it owns the scheduler, so tasks are not collected twice.
     if cfg.original.is_none() {

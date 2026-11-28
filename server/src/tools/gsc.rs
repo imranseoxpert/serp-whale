@@ -736,7 +736,7 @@ pub async fn internal_link_suggestions(
             let res = async {
                 let r = crate::dfs::http()
                     .get(&u)
-                    .header("user-agent", "Mozilla/5.0 Serpsmith")
+                    .header("user-agent", "Mozilla/5.0 SERPWhale")
                     .timeout(Duration::from_secs(15))
                     .send()
                     .await?;

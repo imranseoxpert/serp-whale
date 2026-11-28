@@ -1,4 +1,4 @@
-//! Headless Serpsmith server (`seo-forge-server`). The Tauri app embeds the same server.
+//! Headless SERP Whale server (`seo-forge-server`). The Tauri app embeds the same server.
 //!
 //! Env: PORT (default 3100), SEO_FORGE_DATA_DIR (default ./data), SEO_FORGE_STATIC_DIR (built UI),
 //! SEO_FORGE_ORIGINAL_URL (Next.js server for routes not ported yet).
@@ -29,10 +29,12 @@ async fn main() -> anyhow::Result<()> {
             .ok()
             .filter(|s| !s.is_empty()),
         embedded_ui: false,
+        // Headless server: only when told it runs on the user's own machine (testing the desktop link path).
+        desktop: std::env::var("SEO_FORGE_DESKTOP").as_deref() == Ok("1"),
     };
     let addr: SocketAddr = format!("{host}:{port}").parse()?;
     let bound = seo_forge_server::start(cfg, addr).await?;
-    println!("Serpsmith server listening on http://{bound}");
+    println!("SERP Whale server listening on http://{bound}");
     tokio::signal::ctrl_c().await?;
     Ok(())
 }

@@ -49,7 +49,7 @@ export function Sidebar() {
   if (rail) {
     return (
       <aside className="w-14 shrink-0 bg-side text-side-ink flex flex-col items-center sticky top-0 h-screen py-3 gap-1 border-r border-white/5">
-        <Link href="/" className="mb-3 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-teal-400 to-teal-600 text-white shadow-lg shadow-teal-900/40" title="Serpsmith">
+        <Link href="/" className="mb-3 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-teal-400 to-teal-600 text-white shadow-lg shadow-teal-900/40" title="SERP Whale">
           <Hammer size={16} />
         </Link>
         {NAV.map((g) => {
@@ -75,7 +75,7 @@ export function Sidebar() {
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-teal-400 to-teal-600 text-white shadow-lg shadow-teal-900/40">
             <Hammer size={16} />
           </span>
-          Serpsmith
+          SERP Whale
         </Link>
         <button onClick={toggleRail} className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-500 hover:bg-white/5 hover:text-white" title="Collapse sidebar">
           <PanelLeftClose size={15} />

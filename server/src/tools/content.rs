@@ -1162,7 +1162,7 @@ async fn fetch_body(u: &str) -> Result<String> {
         .get(u)
         .header(
             "user-agent",
-            "Mozilla/5.0 (compatible; Serpsmith/1.0; +https://localhost)",
+            "Mozilla/5.0 (compatible; SERPWhale/1.0; +https://localhost)",
         )
         .header("accept", "application/xml,text/xml,text/html,*/*")
         .timeout(Duration::from_secs(60))
@@ -1464,7 +1464,7 @@ async fn proxy_text(r: Req) -> axum::response::Response {
     let res = async {
         let resp = dfs::http()
             .get(&u)
-            .header("user-agent", "Mozilla/5.0 Serpsmith")
+            .header("user-agent", "Mozilla/5.0 SERPWhale")
             .timeout(Duration::from_secs(15))
             .send()
             .await?;

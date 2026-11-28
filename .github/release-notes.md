@@ -1,3 +1,13 @@
+**SERP Whale 2.2.0** (formerly Serpsmith and SEO Forge).
+
+- **New name: SERP Whale.** On first launch the app copies your existing data (projects, settings, reports) from the Serpsmith folder into the new SERP Whale folder; the old folder is left untouched. The installers are now called `SERP-Whale_…`.
+- **Links open again.** In the desktop app, clicking any result URL (Site Audit, Content Explorer, backlinks, SERPs…) now opens it in your default browser. Before, those clicks did nothing.
+- **Site Audit while crawling:** pages, issues, duplicates, broken links, redirects and non-indexable URLs appear as the crawl runs, and every issue can be opened before it finishes.
+- **Character counts:** the page list shows the length of every title, meta description and H1 (highlighted outside 30–65 and 70–160 characters), with new checks for meta descriptions that are too long or too short.
+- **Clickable totals:** Errors, Warnings and Notices open that list, Links opens broken links, Pages crawled opens the page list, and every issue count opens the affected pages.
+
+---
+
 **2.1.1: Site Audit crawl options.** Choose how many pages to audit (type any number up to 100,000, or pick 100, 200, 500, 1,000, 5,000, 10,000, 15,000, 20,000 or 100,000) and what to crawl: the **Website** from its homepage, the **Robots.txt sitemap**, a **sitemap URL** you enter, or **URLs imported from a file** (.txt, .csv or a sitemap .xml, up to 20,000). Imported URLs are checked one by one without crawling, in seconds. Audits can include all subdomains.
 
 ---
@@ -29,4 +39,4 @@ Serpsmith 2.0 (formerly SEO Forge) was rebuilt in Rust with Tauri.
 
 **Downloads:** the `aarch64` DMG is for Apple Silicon Macs, the `x64` DMG for Intel Macs, and the `x64-setup.exe` for Windows.
 
-The builds are not code-signed. On Mac, right-click the app and choose **Open** the first time, or run `xattr -dr com.apple.quarantine /Applications/Serpsmith.app`. On Windows, choose **More info → Run anyway** in SmartScreen. Windows installs Microsoft's WebView2 runtime if it is missing.
+The builds are not code-signed. On Mac, right-click the app and choose **Open** the first time, or run `xattr -dr com.apple.quarantine "/Applications/SERP Whale.app"`. On Windows, choose **More info → Run anyway** in SmartScreen. Windows installs Microsoft's WebView2 runtime if it is missing.

@@ -169,6 +169,13 @@ async fn audit_job(ctx: reports::JobCtx) -> Result<Value> {
     let max = config["max_pages"].as_i64().unwrap_or(100);
     let mut stopped = false;
     let mut last = Value::Null;
+    // Pages already shown (a resumed job keeps what it had), in DataForSEO fetch order.
+    let mut seen: std::collections::HashSet<String> = reports::get_items(ctx.id, Some("page"))?
+        .into_iter()
+        .filter_map(|p| p["_key"].as_str().map(str::to_string))
+        .collect();
+    let mut fetched = seen.len();
+    let mut polls = 0u32;
     // Poll the crawl. Large sites can take hours; the job survives restarts through init().
     for _ in 0..2880 {
         if ctx.cancelled() && !stopped {
@@ -196,6 +203,13 @@ async fn audit_job(ctx: reports::JobCtx) -> Result<Value> {
             if res["crawl_progress"] == "finished" {
                 break;
             }
+            // Results while crawling: new pages on every poll, the other lists about once a minute.
+            // Failures are retried on the next poll.
+            let _ = sync_pages(&ctx, &task_id, &mut seen, &mut fetched).await;
+            if polls.is_multiple_of(4) {
+                let _ = sync_others(&ctx, &task_id).await;
+            }
+            polls += 1;
         }
         tokio::time::sleep(Duration::from_secs(if stopped { 5 } else { 15 })).await;
     }
@@ -225,14 +239,17 @@ async fn page_of(path: &str, task: Value, ws: i64) -> Result<Value> {
     Ok(res.into_iter().next().unwrap_or(Value::Null))
 }
 
-async fn collect(ctx: &reports::JobCtx, id: &str) -> Result<()> {
-    reports::delete_items(ctx.id, None)?;
-    // Pages, 1,000 per request.
-    let mut offset = 0;
+/// Append pages crawled since the last call, in fetch order (1,000 per request, free on DataForSEO).
+async fn sync_pages(
+    ctx: &reports::JobCtx,
+    id: &str,
+    seen: &mut std::collections::HashSet<String>,
+    fetched: &mut usize,
+) -> Result<()> {
     loop {
         let res = page_of(
             "/v3/on_page/pages",
-            json!({ "id": id, "limit": 1000, "offset": offset }),
+            json!({ "id": id, "limit": 1000, "offset": *fetched, "order_by": ["fetch_time,asc"] }),
             ctx.ws,
         )
         .await?;
@@ -240,15 +257,23 @@ async fn collect(ctx: &reports::JobCtx, id: &str) -> Result<()> {
         let n = items.len();
         let rows: Vec<(Option<String>, Value)> = items
             .iter()
+            .filter(|p| {
+                p["url"]
+                    .as_str()
+                    .is_some_and(|u| seen.insert(u.to_string()))
+            })
             .map(|p| (p["url"].as_str().map(str::to_string), page_row(p)))
             .collect();
         reports::add_items(ctx.id, "page", &rows)?;
-        offset += n;
-        let total = res["total_items_count"].as_u64().unwrap_or(0) as usize;
-        if n == 0 || offset >= total || offset >= MAX_PAGES as usize {
-            break;
+        *fetched += n;
+        if n < 1000 || *fetched >= MAX_PAGES as usize {
+            return Ok(());
         }
     }
+}
+
+/// Replace the broken-link, duplicate, non-indexable and redirect lists with the current ones.
+async fn sync_others(ctx: &reports::JobCtx, id: &str) -> Result<()> {
     let links = page_of(
         "/v3/on_page/links",
         json!({ "id": id, "limit": 1000, "filters": ["is_broken", "=", true] }),
@@ -259,6 +284,7 @@ async fn collect(ctx: &reports::JobCtx, id: &str) -> Result<()> {
         .iter()
         .map(|l| (None, json!({ "from": l["link_from"], "to": l["link_to"], "type": l["type"], "status": l["page_to_status_code"], "dofollow": l["dofollow"], "anchor": l["text"] })))
         .collect();
+    reports::delete_items(ctx.id, Some("broken_link"))?;
     reports::add_items(ctx.id, "broken_link", &rows)?;
     for (kind, ty) in [
         ("dup_title", "duplicate_title"),
@@ -280,6 +306,7 @@ async fn collect(ctx: &reports::JobCtx, id: &str) -> Result<()> {
                 )
             })
             .collect();
+        reports::delete_items(ctx.id, Some(kind))?;
         reports::add_items(ctx.id, kind, &rows)?;
     }
     let res = page_of(
@@ -292,6 +319,7 @@ async fn collect(ctx: &reports::JobCtx, id: &str) -> Result<()> {
         .iter()
         .map(|n| (None, json!({ "url": n["url"], "reason": n["reason"] })))
         .collect();
+    reports::delete_items(ctx.id, Some("non_indexable"))?;
     reports::add_items(ctx.id, "non_indexable", &rows)?;
     let res = page_of(
         "/v3/on_page/redirect_chains",
@@ -306,7 +334,19 @@ async fn collect(ctx: &reports::JobCtx, id: &str) -> Result<()> {
             (None, json!({ "loop": c["is_redirect_loop"], "hops": hops }))
         })
         .collect();
+    reports::delete_items(ctx.id, Some("redirect"))?;
     reports::add_items(ctx.id, "redirect", &rows)?;
+    Ok(())
+}
+
+/// Final collection once the crawl is finished: every page again (duplicate and orphan flags are only complete
+/// at the end), then the other lists.
+async fn collect(ctx: &reports::JobCtx, id: &str) -> Result<()> {
+    reports::delete_items(ctx.id, Some("page"))?;
+    let mut seen = std::collections::HashSet::new();
+    let mut fetched = 0;
+    sync_pages(ctx, id, &mut seen, &mut fetched).await?;
+    sync_others(ctx, id).await?;
     ctx.log("Pages, links, duplicates, redirects and non-indexable URLs collected.");
     Ok(())
 }

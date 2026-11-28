@@ -31,15 +31,21 @@ export function Card({ title, children, className = "", actions }: { title?: Rea
   );
 }
 
-export function Stat({ label, value, sub, tone }: { label: string; value: ReactNode; sub?: ReactNode; tone?: "ok" | "warn" | "bad" }) {
+export function Stat({ label, value, sub, tone, onClick, active }: { label: string; value: ReactNode; sub?: ReactNode; tone?: "ok" | "warn" | "bad"; onClick?: () => void; active?: boolean }) {
   const color = tone === "ok" ? "text-ok" : tone === "warn" ? "text-warn" : tone === "bad" ? "text-bad" : "";
-  return (
-    <div className="card py-3.5 relative overflow-hidden">
+  const inner = (
+    <>
       <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-brand/70 via-accent/40 to-transparent" />
       <div className="text-[11px] font-medium uppercase tracking-wider text-muted">{label}</div>
       <div className={`text-[26px] leading-tight font-semibold mt-1 tabular-nums tracking-tight ${color}`}>{value}</div>
       {sub && <div className="text-xs text-muted mt-0.5">{sub}</div>}
-    </div>
+    </>
+  );
+  if (!onClick) return <div className="card py-3.5 relative overflow-hidden">{inner}</div>;
+  return (
+    <button type="button" onClick={onClick} className={`card py-3.5 relative overflow-hidden w-full text-left cursor-pointer transition-colors hover:border-brand ${active ? "!border-brand ring-2 ring-[var(--ring)]" : ""}`}>
+      {inner}
+    </button>
   );
 }
 

@@ -55,9 +55,9 @@ export function ReportsIndex({ tool, basePath, summaryCols, refreshKey }: { tool
   );
 }
 
-export function useReportKinds<K extends Record<string, unknown>>(id: string | number, kinds: string[]) {
+export function useReportKinds<K extends Record<string, unknown>>(id: string | number, kinds: string[], intervalMs = 3000) {
   const url = `/api/reports/${id}?kinds=${kinds.join(",")}`;
-  return usePoll<ReportDetail & { byKind: { [P in keyof K]: (K[P] & { _id: number; _key: string | null })[] } }>(url, (d) => !d || d.status === "running" || d.status === "pending", 3000);
+  return usePoll<ReportDetail & { byKind: { [P in keyof K]: (K[P] & { _id: number; _key: string | null })[] } }>(url, (d) => !d || d.status === "running" || d.status === "pending", intervalMs);
 }
 
 export function useReport<T = Record<string, unknown>>(id: string | number, kind?: string) {

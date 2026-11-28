@@ -1,6 +1,6 @@
 {
-  "name": "serpsmith",
-  "version": "2.1.1",
+  "name": "serpwhale",
+  "version": "2.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -57,13 +57,13 @@
   "allowScripts": {
     "better-sqlite3@13.1.1": true
   },
-  "productName": "Serpsmith",
+  "productName": "SERP Whale",
   "description": "Local-first SEO toolkit powered by DataForSEO",
-  "author": "Serpsmith",
+  "author": "SERP Whale",
   "main": "electron/main.cjs",
   "build": {
-    "appId": "app.serpsmith.desktop",
-    "productName": "Serpsmith",
+    "appId": "app.serpwhale.desktop",
+    "productName": "SERP Whale",
     "copyright": "Copyright © 2026",
     "directories": {
       "output": "release",

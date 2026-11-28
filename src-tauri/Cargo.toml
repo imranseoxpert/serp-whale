@@ -1,7 +1,7 @@
 [package]
-name = "serpsmith"
-version = "2.1.1"
-description = "Serpsmith desktop app (Tauri shell around the Rust server)"
+name = "serpwhale"
+version = "2.2.0"
+description = "SERP Whale desktop app (Tauri shell around the Rust server)"
 edition = "2024"
 
 [build-dependencies]

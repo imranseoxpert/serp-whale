@@ -1,6 +1,6 @@
-# Handoff (2026-11-27, checkpoint 3 reached: Vite UI + Tauri app + redesign; app renamed Serpsmith)
+# Handoff (2026-11-28: shipped through 2.1.1; 2.2.0 renames the app SERP Whale, ADR-016)
 
-Load the `rust-anything` skill (whole-app.md). Read [MAP.md](MAP.md), [DECISIONS.md](DECISIONS.md) (ADR-001…015), [GLOSSARY.md](GLOSSARY.md).
+Load the `rust-anything` skill (whole-app.md). Read [MAP.md](MAP.md), [DECISIONS.md](DECISIONS.md) (ADR-001…016), [GLOSSARY.md](GLOSSARY.md).
 Branch `tauri`, nothing committed. Crate `server/` (seo-forge-server). `cargo test -q` in `server/`.
 
 ## Stage 2 status

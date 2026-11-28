@@ -46,7 +46,7 @@ export default function BacklinkAuditDetail({ params }: { params: Promise<{ id: 
   const target = String((data.config as Record<string, unknown>).target ?? "");
   const disavow = () => {
     const chosen = doms.filter((d) => sel.has(d.domain));
-    const text = [`# Disavow file for ${target}, made with Serpsmith on ${new Date().toISOString().slice(0, 10)}`, `# ${chosen.length} domains with a DataForSEO spam score of ${s.threshold ?? ""} or more`, ...chosen.map((d) => `domain:${d.domain}`)].join("\n");
+    const text = [`# Disavow file for ${target}, made with SERP Whale on ${new Date().toISOString().slice(0, 10)}`, `# ${chosen.length} domains with a DataForSEO spam score of ${s.threshold ?? ""} or more`, ...chosen.map((d) => `domain:${d.domain}`)].join("\n");
     download(`disavow-${target}.txt`, text + "\n");
   };
   return (

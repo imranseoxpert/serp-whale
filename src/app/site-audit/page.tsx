@@ -5,7 +5,7 @@ import { api } from "@/components/api";
 import { Page, Card, Field, Button, ErrorBox, Toggle, fmt } from "@/components/ui";
 import { ReportsIndex } from "@/components/Reports";
 
-const LIMITS = [100, 200, 500, 1000, 5000, 10000, 15000, 20000, 100000];
+const LIMITS = [100, 500, 1000, 2000, 3000, 5000, 10000, 20000, 50000, 100000];
 const MAX = 100000;
 const MAX_LIST = 20000;
 
@@ -30,6 +30,7 @@ export default function SiteAudit() {
   const [target, setTarget] = useState("");
   const [subdomains, setSubdomains] = useState(true);
   const [limit, setLimit] = useState("500");
+  const [limitOpen, setLimitOpen] = useState(false);
   const [source, setSource] = useState<Source>("website");
   const [sitemap, setSitemap] = useState("");
   const [urlText, setUrlText] = useState("");
@@ -76,8 +77,18 @@ export default function SiteAudit() {
           <div className="grid md:grid-cols-[150px_1fr] gap-x-4 gap-y-1 items-center">
             <span className="label !mb-0">Limit per audit</span>
             <div className="flex items-center gap-2">
-              <input className={`input !w-36 ${limitOk ? "" : "!border-bad"}`} list="site-audit-limits" inputMode="numeric" value={limit} onChange={(e) => setLimit(e.target.value)} aria-label="Limit per audit" />
-              <datalist id="site-audit-limits">{LIMITS.map((l) => <option key={l} value={l}>{fmt(l)}</option>)}</datalist>
+              {/* Own dropdown instead of <datalist>: the desktop webview hides datalist suggestions. Typing any number works. */}
+              <div className="relative">
+                <input className={`input !w-36 !pr-7 ${limitOk ? "" : "!border-bad"}`} inputMode="numeric" value={limit} onChange={(e) => setLimit(e.target.value)} onFocus={() => setLimitOpen(true)} onBlur={() => setTimeout(() => setLimitOpen(false), 150)} aria-label="Limit per audit" />
+                <button type="button" tabIndex={-1} onMouseDown={(e) => { e.preventDefault(); setLimitOpen((o) => !o); }} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink" aria-label="Choose a limit">▾</button>
+                {limitOpen && (
+                  <div role="listbox" className="absolute z-40 mt-1 w-36 card !p-1 shadow-lg">
+                    {LIMITS.map((l) => (
+                      <button key={l} type="button" role="option" aria-selected={n === l} onMouseDown={(e) => { e.preventDefault(); setLimit(String(l)); setLimitOpen(false); }} className={`block w-full text-left px-2 py-1 text-sm rounded tabular-nums hover:bg-brand-soft ${n === l ? "bg-brand-soft font-medium" : ""}`}>{fmt(l)}</button>
+                    ))}
+                  </div>
+                )}
+              </div>
               <span className="text-sm text-muted">pages</span>
               {!limitOk && <span className="text-xs text-bad">Enter 1 to {fmt(MAX)}</span>}
             </div>

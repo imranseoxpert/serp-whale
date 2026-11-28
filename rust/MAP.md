@@ -1,9 +1,9 @@
 # Port map
 
-Goal: Serpsmith (formerly SEO Forge, ADR-013) as one Rust + Tauri binary (axum server + React UI built by Vite), matching the
+Goal: SERP Whale (formerly SEO Forge, ADR-013) as one Rust + Tauri binary (axum server + React UI built by Vite), matching the
 Next.js app's `/api/*` behavior. Branch `tauri`. The original stays as reference.
 
-Decisions: [DECISIONS.md](DECISIONS.md), ADR-001 to ADR-015. Terms: [GLOSSARY.md](GLOSSARY.md).
+Decisions: [DECISIONS.md](DECISIONS.md), ADR-001 to ADR-016. Terms: [GLOSSARY.md](GLOSSARY.md).
 Measured state: `rust-anything map --write` → `PORT_MAP.md`.
 
 ## Stage 1: Rust core (checkpoint 1)

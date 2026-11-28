@@ -4,12 +4,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { NAV } from "@/lib/nav";
 import {
-  Activity, Bot, ChevronDown, FileText, Gauge, Globe, Hammer, KeyRound, LineChart, MapPin, PanelLeftClose, PanelLeftOpen, Search, Settings2, Swords, Zap,
+  Activity, Bot, ChevronDown, FileText, Gauge, Globe, Hammer, KeyRound, LineChart, MapPin, PanelLeftClose, PanelLeftOpen, ScanSearch, Search, Settings2, Swords, Zap,
   type LucideIcon,
 } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
-  Overview: Gauge, "AI Search": Bot, Keywords: KeyRound, SERP: Search, Competitors: Swords, "Rank Tracking": LineChart,
+  Overview: Gauge, "AI Search": Bot, Keywords: KeyRound, SERP: Search, Competitors: Swords, "Technical SEO": ScanSearch, "Rank Tracking": LineChart,
   "Search Console": Activity, Content: FileText, "Local SEO": MapPin, Indexing: Zap, Operations: Settings2,
 };
 

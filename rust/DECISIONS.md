@@ -108,3 +108,20 @@ the API cache, then in memory). A city or region moves to its country; an unsupp
 language; a country with no data fails with a readable message. SERP, Keywords Data and other APIs are untouched.
 Consequences: Results for such countries come in the supported language (Bengali for Bangladesh), not the one picked.
 A deliberate difference from 1.x.
+
+## ADR-015: Ahrefs/Semrush-style tools on DataForSEO (2.1.0)
+Status: accepted (2026-11-28, user: "add important features of Ahrefs and Semrush … I will use DFS")
+Context: Serpsmith already had keyword research, rank tracking, traffic analytics, backlinks, keyword and link gaps and batch
+analysis. The flagship Ahrefs/Semrush features it lacked, and that DataForSEO can supply, were a site audit, a content
+explorer / brand monitor, SERP history and a backlink audit.
+Decision: Four tools, Rust server only (the Next.js reference backend does not get them):
+- Site Audit (`tools/site_audit.rs`, On-Page API): report job posts a crawl, polls `summary/{id}` every 15 s (progress and
+  live issues), then stores pages, broken links, duplicate titles/descriptions, redirect chains and non-indexable URLs as
+  report items. Issues come from a fixed catalog (key, label, severity) over `page_metrics`, page checks and site checks.
+  Stop = On-Page force_stop, keeping crawled pages. Running crawls resume at startup.
+- Content Explorer (`tools/research.rs`, Content Analysis): search + summary + 12-month phrase trends in parallel, cached 24 h.
+- SERP History (Labs historical_serps): monthly snapshots, top 20 organic + SERP features; the ADR-014 language check applies.
+- Backlink Audit (Backlinks API): report job with summary, toxic referring domains and toxic links (spam score ≥ threshold)
+  and broken backlinks; the UI groups broken links into pages to reclaim and builds the disavow file in the browser.
+Consequences: New DataForSEO spend per use: site audit ~$0.00045/page (≈$0.006 with JavaScript rendering), content
+search ~$0.08, SERP history ~$0.001, backlink audit ~$0.10–0.20. All costs land in the existing cost log.

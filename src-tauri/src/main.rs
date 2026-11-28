@@ -36,8 +36,16 @@ fn main() {
             if !data_dir.exists() && legacy.join("seo-forge.sqlite").exists() {
                 copy_dir(&legacy, &data_dir)?;
             }
-            let cfg = seo_forge_server::Config { data_dir, static_dir: None, original: None, embedded_ui: true };
-            let addr = tauri::async_runtime::block_on(seo_forge_server::start(cfg, "127.0.0.1:0".parse()?))?;
+            let cfg = seo_forge_server::Config {
+                data_dir,
+                static_dir: None,
+                original: None,
+                embedded_ui: true,
+            };
+            let addr = tauri::async_runtime::block_on(seo_forge_server::start(
+                cfg,
+                "127.0.0.1:0".parse()?,
+            ))?;
             let base = format!("http://{addr}");
             let handle = app.handle().clone();
             let origin = base.clone();

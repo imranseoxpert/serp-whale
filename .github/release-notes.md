@@ -1,3 +1,16 @@
+**Serpsmith 2.1.0 adds four Ahrefs/Semrush-style tools**, all powered by your DataForSEO account:
+
+- **Site Audit** (Technical SEO): crawl up to 10,000 pages and get a health score plus errors, warnings and notices: broken links, 4xx/5xx pages, duplicate titles and descriptions, missing tags, redirect chains, slow and non-indexable pages, sitemap/robots/HTTPS checks. Click an issue to see the affected pages. Optional JavaScript rendering. About $0.045 per 100 pages.
+- **Content Explorer** (Content): find pages that mention any topic or brand, with sentiment, a 12-month mention trend and the top domains. Use exact phrase for brand monitoring. About $0.08 per search.
+- **SERP History** (SERP): how Google's top 20 for a keyword changed month by month, with a position chart per domain and the SERP features of each snapshot. About $0.001.
+- **Backlink Audit** (Competitors): toxic referring domains and links by spam score, broken backlinks grouped into pages to reclaim, and a ready-to-upload Google disavow file. About $0.10–0.20 per audit.
+
+Also in this release, from 2.0.2: the app no longer goes blank after switching pages, Traffic Analytics works on the first Analyze, and a crash inside one page shows an error with a Reload button.
+
+---
+
+**2.0.2 fixes the app going blank.** In 2.0.0 and 2.0.1, moving from one page to another could crash the whole window (newer WebKit and Chromium return a promise from `scrollTo`, and the app's page-change handler passed it to React as a cleanup function). Traffic Analytics also failed on the first **Analyze** with "null is not an object (evaluating 'e.target')". Both are fixed, and a crash inside one page now shows the error with a Reload button instead of a blank window. Every tool page and saved report was opened in the browser after the fix with no errors.
+
 **2.0.1 fixes "Invalid Field: 'language_code'. (40501)".** DataForSEO's Labs and AI data (Traffic Analytics, competitors, ranked keywords, AI Visibility, LLM mentions) exist for about 94 countries, each in one or a few languages: Bangladesh, for example, has Bengali only. Picking another language, such as English, made those tools fail. They now use a language DataForSEO has for the country (and a city's country), or say plainly when a country has no data. Google SERP and keyword tools still use exactly the language you pick. If an AI Visibility run failed this way, run it again; the failed run was not charged.
 
 ---

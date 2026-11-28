@@ -22,11 +22,12 @@ export default function Traffic() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [kwFilter, setKwFilter] = useState({ posMax: "", word: "", type: "" });
-  const base = (s: string) => ({ target: q!.target, section: s, location_code: q!.loc?.location_code, language_code: q!.lang });
+  // The request is built from `qq` (the search being run), never from `q`: on the first Analyze, `q` is still null
+  // because setQ has not re-rendered yet.
   const load = async (section: string, qq = q) => {
     if (!qq) return; setBusy(true); setErr(null);
     try {
-      const b = { ...base(section), target: qq.target, location_code: qq.loc?.location_code, language_code: qq.lang };
+      const b = { target: qq.target, section, location_code: qq.loc?.location_code, language_code: qq.lang };
       if (section === "overview") setOv(await api<Ov>("/api/traffic-analytics", { body: b }));
       if (section === "keywords") {
         const filters: unknown[] = [];

@@ -13,8 +13,10 @@ pub mod llm_tracker;
 pub mod mcp;
 pub mod nap_logs;
 pub mod rank_tracker;
+pub mod research;
 pub mod reviews;
 pub mod serp_tools;
+pub mod site_audit;
 
 use axum::Router;
 
@@ -37,6 +39,8 @@ const UNITS: &[(&str, Sub)] = &[
     ("gsc", gsc::router),
     ("admin", admin::router),
     ("mcp", mcp::router),
+    ("site_audit", site_audit::router),
+    ("research", research::router),
 ];
 
 /// Every ported tool, each behind its kill switch (`RUST_ANYTHING_UNIT_<NAME>=original`).
@@ -60,4 +64,5 @@ pub fn init() {
     automations::init();
     gsc::init();
     admin::init();
+    site_audit::init();
 }

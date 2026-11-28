@@ -1,7 +1,8 @@
+/// <reference types="vite/client" />
 // SPA entry (ADR-002): file-based routes from src/app/**/page.tsx, the root layout from src/app/layout.tsx
 // rebuilt on the client, and Next-style `params` promises for pages that call `use(params)`.
 import "../src/app/globals.css";
-import { StrictMode, Suspense, lazy, useCallback, useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { Component, StrictMode, Suspense, lazy, useCallback, useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes, useLocation, useParams } from "react-router";
 import { Sidebar } from "@/components/Sidebar";
@@ -44,6 +45,27 @@ function Page({ load }: { load: () => Promise<PageModule> }) {
   return <Comp params={paramsPromise(params)} />;
 }
 
+/** Keeps a crash inside one page from blanking the whole window; resets when the route changes. */
+class PageBoundary extends Component<{ path: string; children: ReactNode }, { error: Error | null; path: string }> {
+  state = { error: null as Error | null, path: this.props.path };
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  static getDerivedStateFromProps(p: { path: string }, s: { error: Error | null; path: string }) {
+    return p.path !== s.path ? { error: null, path: p.path } : null;
+  }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div className="card p-6 space-y-3">
+        <div className="font-semibold">This page hit an error.</div>
+        <pre className="mono text-xs text-bad whitespace-pre-wrap">{String(this.state.error.message || this.state.error)}</pre>
+        <button className="btn" onClick={() => window.location.reload()}>Reload</button>
+      </div>
+    );
+  }
+}
+
 function cookieWs() {
   const m = document.cookie.match(/(?:^|;\s*)ws=(\d+)/);
   return m ? Number(m[1]) : 0;
@@ -74,10 +96,15 @@ function App() {
   const refresh = useCallback(() => setEpoch((e) => e + 1), []);
   const location = useLocation();
   const routes = useMemo(() => Object.entries(pages).map(([file, load]) => ({ path: routeOf(file), load })), []);
-  useEffect(() => window.scrollTo(0, 0), [location.pathname]);
+  // Block body on purpose: window.scrollTo returns a Promise in current engines, and an effect's return value is
+  // called as its cleanup, which crashed the whole app on the next navigation.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
   return (
     <RefreshContext.Provider value={refresh}>
       <Shell key={epoch}>
+        <PageBoundary path={location.pathname}>
         <Suspense fallback={<div className="text-muted p-4">Loading…</div>}>
           <Routes>
             {routes.map((r) => (
@@ -86,6 +113,7 @@ function App() {
             <Route path="*" element={<div className="card p-6">Page not found.</div>} />
           </Routes>
         </Suspense>
+        </PageBoundary>
       </Shell>
     </RefreshContext.Provider>
   );

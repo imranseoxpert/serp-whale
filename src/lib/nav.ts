@@ -24,13 +24,18 @@ export const NAV: NavGroup[] = [
     { href: "/serp-similarity", label: "SERP Similarity", desc: "Overlap between two keywords' results", dfs: true },
     { href: "/serp-uule", label: "SERP UULE", desc: "Google results as seen from any location", free: true },
     { href: "/ads-vision", label: "Ads Vision", desc: "Which Google Ads show for each keyword and where", dfs: true },
+    { href: "/serp-history", label: "SERP History", desc: "How the top 10–20 results for a keyword changed month by month", dfs: true },
   ] },
   { label: "Competitors", items: [
     { href: "/traffic-analytics", label: "Traffic Analytics", desc: "Estimated traffic, top keywords, pages and competitors", dfs: true },
     { href: "/backlinks", label: "Backlinks Analytics", desc: "Backlinks, referring domains, anchors, new and lost", dfs: true },
+    { href: "/backlink-audit", label: "Backlink Audit", desc: "Toxic domains by spam score, broken backlinks to reclaim, disavow file", dfs: true },
     { href: "/backlink-gap", label: "Backlink Gap", desc: "Domains linking to competitors but not to you", dfs: true },
     { href: "/content-gap", label: "Content Gap", desc: "Keywords competitors rank for that you don't", dfs: true },
     { href: "/bulk-analysis", label: "Bulk Analysis", desc: "Backlinks, referring domains, traffic, keywords and spam score for up to 1,000 URLs", dfs: true },
+  ] },
+  { label: "Technical SEO", items: [
+    { href: "/site-audit", label: "Site Audit", desc: "Crawl a site: health score, errors, warnings, broken links, redirects, duplicates", dfs: true },
   ] },
   { label: "Rank Tracking", items: [
     { href: "/rank-tracker", label: "Organic Rank Tracker", desc: "Unlimited keywords, SERP features, competitors, scheduling", dfs: true },
@@ -47,6 +52,7 @@ export const NAV: NavGroup[] = [
     { href: "/gsc/internal-links", label: "Internal Links", desc: "Link suggestions for pages ranking 4–20 and orphan pages" },
   ] },
   { label: "Content", items: [
+    { href: "/content-explorer", label: "Content Explorer", desc: "Pages mentioning any topic or brand, sentiment and trends (brand monitoring)", dfs: true },
     { href: "/content-struct", label: "Content Struct", desc: "Top-20 headings and metadata, AI outlines", dfs: true },
     { href: "/nlp", label: "NLP Text Analysis", desc: "Entities and topics from text, HTML or URLs" },
     { href: "/metadata-optimizer", label: "Metadata Optimizer", desc: "Bulk rewrite titles, descriptions and H1s with AI" },
